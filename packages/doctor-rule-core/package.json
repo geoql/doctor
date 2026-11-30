@@ -49,7 +49,7 @@
     "test": "vp test run"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "oxc-parser": "^0.160.0",
     "typescript": "^6.0.3"
   },
