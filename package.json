@@ -45,7 +45,7 @@
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "catalog:",
     "husky": "^9.1.7",
     "is-ci": "^4.1.0",
