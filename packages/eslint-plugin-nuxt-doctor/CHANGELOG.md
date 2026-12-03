@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.14](https://github.com/geoql/doctor/compare/eslint-plugin-nuxt-doctor-v1.2.13...eslint-plugin-nuxt-doctor-v1.2.14) (2026-12-03)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @geoql/eslint-plugin-vue-doctor bumped to 1.2.14
+  * devDependencies
+    * @geoql/doctor-core bumped to 1.12.0
+
 ## [1.2.13](https://github.com/geoql/doctor/compare/eslint-plugin-nuxt-doctor-v1.2.12...eslint-plugin-nuxt-doctor-v1.2.13) (2026-12-03)
 
 
