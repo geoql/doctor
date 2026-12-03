@@ -1,6 +1,7 @@
 import { statSync } from 'node:fs';
-import { isAbsolute, relative, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { listSourceFiles } from './file-scan.js';
+import { isPathInside } from './path-inside.js';
 
 const DIR_INCLUDE = ['**/*.vue', '**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'];
 const DIR_EXCLUDE = [
@@ -27,11 +28,6 @@ function kindOf(path: string): 'dir' | 'file' | 'missing' {
   } catch {
     return 'missing';
   }
-}
-
-function isInside(child: string, parent: string): boolean {
-  const rel = relative(parent, child);
-  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
 }
 
 /**
@@ -67,7 +63,7 @@ export async function resolvePositionalScanInput(
     if (kind === 'missing') {
       throw new Error(`path "${entry}" does not exist.`);
     }
-    if (!isInside(abs, root)) {
+    if (!isPathInside(abs, root)) {
       throw new Error(
         `path "${entry}" is outside the project root ${root}. Run from a common project root.`,
       );

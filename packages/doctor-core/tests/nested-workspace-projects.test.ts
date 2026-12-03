@@ -57,6 +57,20 @@ describe('findNestedWorkspaceExclusion', () => {
     expect(result.excluded.map((p) => p.name)).toEqual(['web', 'web-nested']);
   });
 
+  it('handles package dirs and selected files whose names start with ".."', async () => {
+    writeFileSync(
+      join(root, 'pnpm-workspace.yaml'),
+      "packages:\n  - 'apps/*'\n  - '..tools'\n",
+    );
+    pkg(join(root, '..tools'), 'dot-tools');
+    const all = await findNestedWorkspaceExclusion(root);
+    expect(all.globs).toContain('..tools/**');
+    const selected = await findNestedWorkspaceExclusion(root, [
+      join(root, 'apps', 'admin', '..App.vue'),
+    ]);
+    expect(selected.excluded.map((p) => p.name)).not.toContain('admin');
+  });
+
   it('is empty outside a pnpm workspace', async () => {
     const lone = mkdtempSync(join(tmpdir(), 'doctor-lone-'));
     try {

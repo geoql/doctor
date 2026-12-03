@@ -89,6 +89,27 @@ describe('resolvePositionalScanInput', () => {
     }
   });
 
+  it('keeps files whose names start with ".." inside the root', async () => {
+    writeFileSync(join(root, '..foo.vue'), '<template />');
+    mkdirSync(join(root, '..dir'));
+    writeFileSync(join(root, '..dir', 'd.ts'), 'export {};');
+    const result = await resolvePositionalScanInput(
+      ['..foo.vue', '..dir', 'src/a.vue'],
+      root,
+    );
+    expect(result.scopeFiles).toEqual([
+      join(root, '..dir', 'd.ts'),
+      join(root, '..foo.vue'),
+      join(root, 'src', 'a.vue'),
+    ]);
+  });
+
+  it('still rejects a parent-directory escape', async () => {
+    await expect(
+      resolvePositionalScanInput(['src/a.vue', '..'], root),
+    ).rejects.toThrow(/is outside the project root/);
+  });
+
   it('uses process.cwd() by default', async () => {
     const result = await resolvePositionalScanInput([]);
     expect(result.rootDir).toBe(process.cwd());

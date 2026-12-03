@@ -1,4 +1,5 @@
-import { isAbsolute, relative } from 'node:path';
+import { isAbsolute } from 'node:path';
+import { relativeInside } from './path-inside.js';
 import { RULE_REGISTRY } from './rule-registry.js';
 import type { Diagnostic, Severity } from './types.js';
 
@@ -82,11 +83,9 @@ function lookupCategory(ruleId: string): string {
 
 function toRepoRelative(file: string, rootDir: string | undefined): string {
   if (!rootDir || !isAbsolute(file)) return file;
-  const rel = relative(rootDir, file);
   // Paths outside rootDir would relativize to ../../… which is more
   // confusing (and more revealing) than the original — keep those as-is.
-  if (rel.startsWith('..')) return file;
-  return rel;
+  return relativeInside(file, rootDir) ?? file;
 }
 
 /**

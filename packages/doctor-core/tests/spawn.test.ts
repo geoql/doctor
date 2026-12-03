@@ -137,4 +137,12 @@ describe('runOxlint', () => {
       '--ignore-pattern **/.wrangler/** --ignore-pattern **/dist/**',
     );
   });
+
+  it('passes the target path after a -- separator so it is never parsed as a flag', async () => {
+    const bin = await fakeBin(
+      `printf '{"diagnostics":[{"filename":"a.vue","message":"%s","severity":"error"}]}' "$*"`,
+    );
+    const res = await runOxlint(opts(bin, { targetPath: '-Dall.vue' }));
+    expect(res.diagnostics[0]?.message).toMatch(/ -- -Dall\.vue$/);
+  });
 });
