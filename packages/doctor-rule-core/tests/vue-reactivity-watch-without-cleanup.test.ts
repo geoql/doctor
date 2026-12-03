@@ -349,3 +349,83 @@ describe('reactivity/watch-without-cleanup', () => {
     expect(reports).toEqual([]);
   });
 });
+
+describe('reactivity/watch-without-cleanup — timers created after await in mount hooks', () => {
+  it('fires for a timer created after await in an async onMounted callback', () => {
+    const reports = runRule(
+      rule,
+      `onMounted(async () => {
+         await load();
+         setInterval(poll, 1000);
+       });`,
+    );
+    expect(reports).toHaveLength(1);
+    expect(reports[0]!.message).toContain('after an await');
+    expect(reports[0]!.message).toContain('onUnmounted');
+  });
+
+  it('fires for a named async helper passed to or called from onMounted', () => {
+    const reports = runRule(
+      rule,
+      `async function startPolling() {
+         await load();
+         window.setTimeout(poll, 1000);
+       }
+       const resume = async () => {
+         await ready;
+         setInterval(poll, 500);
+       };
+       onMounted(startPolling);
+       onMounted(() => { void resume(); });`,
+    );
+    expect(reports).toHaveLength(2);
+  });
+
+  it('fires for an async function expression and an awaited helper call', () => {
+    const reports = runRule(
+      rule,
+      `const later = async function () { await a; setTimeout(b, 1); };
+       onMounted(async function () { await later(); });`,
+    );
+    expect(reports).toHaveLength(1);
+  });
+
+  it('does not fire when an unmount hook clears a timer', () => {
+    for (const hook of ['onUnmounted', 'onBeforeUnmount', 'onScopeDispose']) {
+      const reports = runRule(
+        rule,
+        `let id;
+         onMounted(async () => { await load(); id = setInterval(poll, 1000); });
+         ${hook}(() => clearInterval(id));`,
+      );
+      expect(reports).toEqual([]);
+    }
+  });
+
+  it('does not fire for a timer before the await, in a nested callback, or outside a mount hook', () => {
+    const reports = runRule(
+      rule,
+      `onMounted(async () => { setInterval(poll, 1000); await load(); });
+       onMounted(async () => { await load(); list.forEach(() => setTimeout(f)); });
+       async function notMounted() { await load(); setInterval(poll, 1000); }
+       async function helper() { await load(); setInterval(poll, 1000); }
+       onMounted(() => { other.helper(); unknown(); });
+       onMounted(missing);
+       watch(src, async () => { await x; });
+       useOther(async () => { await x; setInterval(f); });
+       await topLevel;
+       (async () => { await x; setInterval(f); })();`,
+    );
+    expect(reports).toEqual([]);
+  });
+
+  it('does not fire for sync mount hooks, cleared timers or object-scoped clears', () => {
+    const reports = runRule(
+      rule,
+      `onMounted(() => { setInterval(poll, 1000); });
+       onMounted(async () => { await a; const t = setTimeout(f); clearTimeout(t); });
+       onMounted(async () => { await a; this.setInterval(f); });`,
+    );
+    expect(reports).toEqual([]);
+  });
+});
