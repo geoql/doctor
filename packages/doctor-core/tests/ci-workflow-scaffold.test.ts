@@ -48,8 +48,22 @@ describe('scaffoldCiWorkflow — github', () => {
     expect(write.content).toContain('preset: recommended');
     expect(write.content).toContain('threshold:');
     expect(write.content).toContain('fail-on: error');
-    expect(write.content).toContain('api-key: ${{ secrets.DOCTOR_API_KEY }}');
-    expect(write.content).toContain('project: ${{ github.repository }}');
+  });
+
+  it('pushes keylessly: id-token: write and no api-key secret', async () => {
+    const dir = await tmpDir();
+    const plan = await scaffoldCiWorkflow({
+      bin: 'vue-doctor',
+      framework: 'vue',
+      dir,
+      provider: 'github',
+      pr: true,
+    });
+    for (const write of plan.writes) {
+      expect(write.content).toContain('  id-token: write\n');
+      expect(write.content).not.toContain('api-key');
+      expect(write.content).not.toContain('DOCTOR_API_KEY');
+    }
   });
 
   it('builds a Nuxt workflow with framework=nuxt', async () => {

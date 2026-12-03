@@ -47,9 +47,13 @@ on:
     branches: [main]
   pull_request:
 
+# id-token: write lets the action push to the-doctor.report keylessly once
+# the the-doctor.report GitHub App is installed on this repository. An API
+# key is optional.
 permissions:
   contents: read
   pull-requests: write
+  id-token: write
 
 jobs:
   audit:
@@ -65,8 +69,6 @@ jobs:
           threshold: '0'
           fail-on: error
           pr-comment: '${opts.prComment}'
-          api-key: \${{ secrets.DOCTOR_API_KEY }}
-          project: \${{ github.repository }}
 `;
 }
 
@@ -82,6 +84,7 @@ on:
 permissions:
   contents: read
   pull-requests: write
+  id-token: write
 
 jobs:
   review:
@@ -100,8 +103,6 @@ jobs:
           scope: files
           pr-comment: 'true'
           comment-mode: both
-          api-key: \${{ secrets.DOCTOR_API_KEY }}
-          project: \${{ github.repository }}
 `;
 }
 
