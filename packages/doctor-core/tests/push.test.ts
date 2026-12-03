@@ -509,6 +509,35 @@ describe('pushFindings', () => {
     expect(init.signal).toBeDefined();
   });
 
+  it('waits longer than 5 s by default: a first push auto-creates the project server-side', async () => {
+    vi.useFakeTimers();
+    try {
+      const fetchMock = vi.fn().mockImplementation(
+        (_url: string, init?: RequestInit) =>
+          new Promise<Response>((resolve, reject) => {
+            init?.signal?.addEventListener('abort', () =>
+              reject(
+                new DOMException('The operation was aborted.', 'AbortError'),
+              ),
+            );
+            setTimeout(
+              () => resolve(new Response('{}', { status: 200 })),
+              8000,
+            );
+          }),
+      );
+      vi.stubGlobal('fetch', fetchMock);
+
+      const pending = pushFindings(baseOpts);
+      await vi.advanceTimersByTimeAsync(8000);
+      const result = await pending;
+
+      expect(result).toMatchObject({ ok: true, status: 200 });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('returns { ok: true, status } on 2xx responses', async () => {
     const fetchMock = vi
       .fn()

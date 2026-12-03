@@ -86,7 +86,7 @@ interface PushBaseOptions {
   rootDir?: string;
   url: string;
   fetchImpl?: typeof fetch;
-  /** Overrides for the request timeout (ms). Defaults to 5000. Test-only. */
+  /** Overrides for the request timeout (ms). Defaults to 20000. Test-only. */
   timeoutMs?: number;
 }
 
@@ -113,7 +113,9 @@ export type PushResult =
       error: string;
     };
 
-const PUSH_TIMEOUT_MS = 5000;
+// A first keyless push auto-creates the project and checks the GitHub App
+// linker on the server; measured at more than 5 s in prod (Dec 2026).
+const PUSH_TIMEOUT_MS = 20_000;
 
 /** Environment variable the CLIs read the SaaS API key from. */
 export const API_KEY_ENV = 'DOCTOR_API_KEY';
