@@ -14,6 +14,8 @@ async function detectKind(dir: string): Promise<MonorepoKind> {
   if (pkg?.workspaces) {
     if (await pathExists(join(dir, 'yarn.lock'))) return 'yarn';
     if (await pathExists(join(dir, 'package-lock.json'))) return 'npm';
+    if (await pathExists(join(dir, 'bun.lock'))) return 'bun';
+    if (await pathExists(join(dir, 'bun.lockb'))) return 'bun';
   }
   if (await pathExists(join(dir, 'turbo.json'))) return 'turbo';
   return null;
