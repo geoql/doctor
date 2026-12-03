@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.2.12](https://github.com/geoql/doctor/compare/eslint-plugin-vue-doctor-v1.2.11...eslint-plugin-vue-doctor-v1.2.12) (2026-12-03)
+
+
+### Miscellaneous
+
+* **deps-dev:** bump @types/node from 26.6.6 to 26.6.11 ([#380](https://github.com/geoql/doctor/issues/380)) ([fad65c6](https://github.com/geoql/doctor/commit/fad65c653e7d1676e9a0e39daf4977f8b3c806fc))
+* **deps-dev:** bump @typescript-eslint/parser from 8.73.0 to 8.74.0 ([#370](https://github.com/geoql/doctor/issues/370)) ([1733f10](https://github.com/geoql/doctor/commit/1733f10174de0ad69f3ee1945e9c60dfc2693541))
+* **deps-dev:** bump eslint from 10.15.0 to 10.16.0 ([#387](https://github.com/geoql/doctor/issues/387)) ([a79c1a8](https://github.com/geoql/doctor/commit/a79c1a808076f33f3df4b35ef665f4d31ffc0767))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @geoql/doctor-rule-core bumped to 1.5.2
+  * devDependencies
+    * @geoql/doctor-core bumped to 1.11.0
+
 ## [1.2.11](https://github.com/geoql/doctor/compare/eslint-plugin-vue-doctor-v1.2.10...eslint-plugin-vue-doctor-v1.2.11) (2026-11-20)
 
 

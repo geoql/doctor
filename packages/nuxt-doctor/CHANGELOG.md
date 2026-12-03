@@ -1,5 +1,38 @@
 # Changelog
 
+## [1.12.0](https://github.com/geoql/doctor/compare/nuxt-doctor-v1.11.2...nuxt-doctor-v1.12.0) (2026-12-03)
+
+
+### Features
+
+* **cli:** add ci upgrade to move installed doctor workflows to the current template ([#410](https://github.com/geoql/doctor/issues/410)) ([9bac2a2](https://github.com/geoql/doctor/commit/9bac2a2c78b8ed09e74273853f133066b89cbe63))
+* **cli:** add rules category, ignore-tag, unignore-tag and list --configured ([#409](https://github.com/geoql/doctor/issues/409)) ([4639fb6](https://github.com/geoql/doctor/commit/4639fb6758d3d0b44b895215c50ba83c9c189a53))
+* **core:** show skipped and failed passes in the agent and pretty reports ([#407](https://github.com/geoql/doctor/issues/407)) ([ed48f1d](https://github.com/geoql/doctor/commit/ed48f1d52c81b7b6431b08a56b31f7f2ef3c920b))
+
+
+### Bug Fixes
+
+* **deps:** bump @vue/compiler-sfc from 3.5.45 to 3.5.46 ([#356](https://github.com/geoql/doctor/issues/356)) ([842988d](https://github.com/geoql/doctor/commit/842988d7553f8198a862d65774295eb831ce7920))
+* **deps:** bump cac from 7.1.0 to 7.1.1 ([#358](https://github.com/geoql/doctor/issues/358)) ([3f3e5ad](https://github.com/geoql/doctor/commit/3f3e5ad3ca992b093ba566a4a683915341712f9a))
+* **deps:** bump every dependency to its latest release ([#400](https://github.com/geoql/doctor/issues/400)) ([098673b](https://github.com/geoql/doctor/commit/098673b7bdef1adb19e6fa5cfd4f8868cdbe11f5))
+* **deps:** bump oxc-parser from 0.159.0 to 0.160.0 ([#367](https://github.com/geoql/doctor/issues/367)) ([41d7a09](https://github.com/geoql/doctor/commit/41d7a098b3a431a5547299c3332acd5498c7cb02))
+* **deps:** bump oxlint from 1.94.0 to 1.95.0 ([#373](https://github.com/geoql/doctor/issues/373)) ([fb89296](https://github.com/geoql/doctor/commit/fb892960e0d8d2f846877d6bf7fc559d0b337f3c))
+
+
+### Miscellaneous
+
+* **deps-dev:** bump @types/node from 26.6.6 to 26.6.11 ([#380](https://github.com/geoql/doctor/issues/380)) ([fad65c6](https://github.com/geoql/doctor/commit/fad65c653e7d1676e9a0e39daf4977f8b3c806fc))
+* **deps-dev:** bump @vue/compiler-core from 3.5.45 to 3.5.46 ([#355](https://github.com/geoql/doctor/issues/355)) ([2f949c4](https://github.com/geoql/doctor/commit/2f949c49d10d4b64a890886aca23ce9f860e7c51))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @geoql/doctor-core bumped to 1.11.0
+    * @geoql/oxlint-plugin-nuxt-doctor bumped to 1.2.7
+    * @geoql/oxlint-plugin-vue-doctor bumped to 1.4.6
+
 ## [1.11.2](https://github.com/geoql/doctor/compare/nuxt-doctor-v1.11.1...nuxt-doctor-v1.11.2) (2026-11-20)
 
 

@@ -1,5 +1,47 @@
 # Changelog
 
+## [1.11.0](https://github.com/geoql/doctor/compare/doctor-core-v1.10.2...doctor-core-v1.11.0) (2026-12-03)
+
+
+### Features
+
+* **cli:** add ci upgrade to move installed doctor workflows to the current template ([#410](https://github.com/geoql/doctor/issues/410)) ([9bac2a2](https://github.com/geoql/doctor/commit/9bac2a2c78b8ed09e74273853f133066b89cbe63))
+* **cli:** add rules category, ignore-tag, unignore-tag and list --configured ([#409](https://github.com/geoql/doctor/issues/409)) ([4639fb6](https://github.com/geoql/doctor/commit/4639fb6758d3d0b44b895215c50ba83c9c189a53))
+* **core:** accept retired rule ids in config with a one-time warning ([#405](https://github.com/geoql/doctor/issues/405)) ([43524ca](https://github.com/geoql/doctor/commit/43524ca51b5a38d4252b36147949ecba666866c0))
+* **core:** show skipped and failed passes in the agent and pretty reports ([#407](https://github.com/geoql/doctor/issues/407)) ([ed48f1d](https://github.com/geoql/doctor/commit/ed48f1d52c81b7b6431b08a56b31f7f2ef3c920b))
+
+
+### Bug Fixes
+
+* **core:** honor workspace and git ignores when scanning a single package ([#408](https://github.com/geoql/doctor/issues/408)) ([76e7c08](https://github.com/geoql/doctor/commit/76e7c089ae30c5092e8acaf3daecac5a361a3ec7))
+* **core:** keep `..`-prefixed files inside the root and end oxlint options with `--` ([#402](https://github.com/geoql/doctor/issues/402)) ([b1f8f3c](https://github.com/geoql/doctor/commit/b1f8f3c89f9ea3ef93c2d067eb4d8b8bc9e89cd5))
+* **core:** keep a project oxlint-suppressions.json from dropping doctor findings ([#404](https://github.com/geoql/doctor/issues/404)) ([cb152a6](https://github.com/geoql/doctor/commit/cb152a6a7fb86ce4581a62d57213122501d383b6))
+* **core:** mark a run with a failed pass incomplete and keep its findings out of "fixed" ([#414](https://github.com/geoql/doctor/issues/414)) ([64340fa](https://github.com/geoql/doctor/commit/64340fa675b335e3ac2e2c633e982849168e44b8))
+* **core:** run oxlint from the real root so excludes match through a symlink ([#412](https://github.com/geoql/doctor/issues/412)) ([db674cf](https://github.com/geoql/doctor/commit/db674cfb261b394d73abb11094c742f56170ca5d))
+* **core:** treat npm, yarn and bun workspaces like pnpm workspaces ([#413](https://github.com/geoql/doctor/issues/413)) ([838d116](https://github.com/geoql/doctor/commit/838d116334b882a5eb466b5da5551d2e19001e46))
+* **core:** warn once when a project oxlint is too old to isolate bulk suppressions ([#415](https://github.com/geoql/doctor/issues/415)) ([5fbf5ef](https://github.com/geoql/doctor/commit/5fbf5efe0e06aa910d4e7671ee6d5aa0a8e55fce))
+* **deps:** bump @vue/compiler-sfc from 3.5.45 to 3.5.46 ([#356](https://github.com/geoql/doctor/issues/356)) ([842988d](https://github.com/geoql/doctor/commit/842988d7553f8198a862d65774295eb831ce7920))
+* **deps:** bump every dependency to its latest release ([#400](https://github.com/geoql/doctor/issues/400)) ([098673b](https://github.com/geoql/doctor/commit/098673b7bdef1adb19e6fa5cfd4f8868cdbe11f5))
+* **deps:** bump oxc-parser from 0.159.0 to 0.160.0 ([#367](https://github.com/geoql/doctor/issues/367)) ([41d7a09](https://github.com/geoql/doctor/commit/41d7a098b3a431a5547299c3332acd5498c7cb02))
+* **deps:** bump oxlint from 1.94.0 to 1.95.0 ([#373](https://github.com/geoql/doctor/issues/373)) ([fb89296](https://github.com/geoql/doctor/commit/fb892960e0d8d2f846877d6bf7fc559d0b337f3c))
+
+
+### Miscellaneous
+
+* **deps-dev:** bump @types/node from 26.6.6 to 26.6.11 ([#380](https://github.com/geoql/doctor/issues/380)) ([fad65c6](https://github.com/geoql/doctor/commit/fad65c653e7d1676e9a0e39daf4977f8b3c806fc))
+* **deps-dev:** bump @vue/compiler-core from 3.5.45 to 3.5.46 ([#355](https://github.com/geoql/doctor/issues/355)) ([2f949c4](https://github.com/geoql/doctor/commit/2f949c49d10d4b64a890886aca23ce9f860e7c51))
+* **deps-dev:** bump knip from 6.46.1 to 6.47.0 ([#354](https://github.com/geoql/doctor/issues/354)) ([fa66071](https://github.com/geoql/doctor/commit/fa660718f3175046db76224a0ad42a98a16c9903))
+* **deps-dev:** bump knip from 6.47.0 to 6.48.0 ([#364](https://github.com/geoql/doctor/issues/364)) ([9953dae](https://github.com/geoql/doctor/commit/9953dae64820fdd3aeb4fd81ee66d976779ef787))
+* **deps-dev:** bump knip from 6.48.0 to 6.49.0 ([#389](https://github.com/geoql/doctor/issues/389)) ([f2cf343](https://github.com/geoql/doctor/commit/f2cf3433ce8d20fb2e18567ffb257f421c8c5fc0))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @geoql/oxlint-plugin-nuxt-doctor bumped to 1.2.7
+    * @geoql/oxlint-plugin-vue-doctor bumped to 1.4.6
+
 ## [1.10.2](https://github.com/geoql/doctor/compare/doctor-core-v1.10.1...doctor-core-v1.10.2) (2026-11-20)
 
 
