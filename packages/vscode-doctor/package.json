@@ -32,7 +32,8 @@
     "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js",
     "dev": "esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js --watch",
     "typecheck": "tsc --noEmit",
-    "package": "pnpm run build && pnpm dlx @vscode/vsce package --no-dependencies -o doctor.vsix"
+    "package": "pnpm run build && pnpm dlx @vscode/vsce package --no-dependencies -o doctor.vsix",
+    "test:e2e": "node e2e/run.mjs"
   },
   "dependencies": {
     "@geoql/doctor-language-server": "workspace:^",
@@ -41,6 +42,7 @@
   "devDependencies": {
     "@types/node": "^26.6.11",
     "@types/vscode": "1.146.0",
+    "@vscode/test-electron": "^3.1.0",
     "esbuild": "^0.28.2",
     "typescript": "^6.0.3"
   },
