@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.12.0](https://github.com/geoql/doctor/compare/doctor-core-v1.11.1...doctor-core-v1.12.0) (2026-12-03)
+
+
+### Features
+
+* **core:** push from github actions with an oidc token instead of an api key ([#418](https://github.com/geoql/doctor/issues/418)) ([1255905](https://github.com/geoql/doctor/commit/1255905de9885c73720e4cc7478129b099bb2a83))
+
+
+### Bug Fixes
+
+* **core:** follow the server push contract after its security review ([#421](https://github.com/geoql/doctor/issues/421)) ([c4defa4](https://github.com/geoql/doctor/commit/c4defa4d7acee08f53b4d575910827d056e31fa9))
+* **core:** follow the server push contract for oidc pushes ([#420](https://github.com/geoql/doctor/issues/420)) ([5581edf](https://github.com/geoql/doctor/commit/5581edfb69f7702be2d8594ba1ef3452605b8717))
+* **core:** wait up to 20 s for a push response ([#423](https://github.com/geoql/doctor/issues/423)) ([1fcb167](https://github.com/geoql/doctor/commit/1fcb167abe755a3320d659eac569735ef4eac84e))
+
 ## [1.11.1](https://github.com/geoql/doctor/compare/doctor-core-v1.11.0...doctor-core-v1.11.1) (2026-12-03)
 
 
