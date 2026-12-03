@@ -22,12 +22,24 @@ export {
 export {
   defaultRuleLevel,
   isRuleLevel,
+  setCategoryLevel,
   setRuleLevel,
+  setTagIgnored,
+  upsertIgnoredTagInSource,
   upsertRuleInSource,
   type RuleLevel,
+  type SetCategoryLevelOptions,
+  type SetCategoryLevelResult,
   type SetRuleLevelOptions,
   type SetRuleLevelResult,
+  type SetTagIgnoredOptions,
+  type SetTagIgnoredResult,
 } from './edit-rule.js';
+export {
+  loadConfiguredRules,
+  type ConfiguredRules,
+  type ConfiguredRuleState,
+} from './configured-rules.js';
 export { defineConfig } from './define-config.js';
 export { loadDoctorConfig } from './load.js';
 export { mergeCliOverrides } from './merge-cli-overrides.js';

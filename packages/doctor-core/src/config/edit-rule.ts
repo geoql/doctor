@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { stripJsonComments } from '../build-quality/strip-json-comments.js';
 import { pathExists } from '../project-info/path-exists.js';
-import { RULE_REGISTRY } from '../rule-registry.js';
+import { RULE_REGISTRY, RULE_TAGS } from '../rule-registry.js';
 import { isRetiredRuleId, retiredRuleMessage } from './retired-rules.js';
 import type { Severity } from '../types.js';
 
@@ -99,32 +99,32 @@ async function firstExisting(
   return null;
 }
 
-/**
- * Set a rule's level in the project's doctor config, the way `init` lays it
- * out: an existing `doctor.config.{ts,mts,js,mjs}` is edited in place, a
- * `doctor.config.json{,c}` or `package.json#doctor` is edited as data, and
- * with no config at all a `doctor.config.json` is created. Throws on an
- * unknown rule id or level, or a TS/JS config it cannot edit safely.
- */
-export async function setRuleLevel(
-  options: SetRuleLevelOptions,
-): Promise<SetRuleLevelResult> {
-  const { dir, ruleId } = options;
-  if (isRetiredRuleId(ruleId)) {
-    throw new Error(`${retiredRuleMessage(ruleId)}; it cannot be set.`);
-  }
-  if (defaultRuleLevel(ruleId) === null) {
-    throw new Error(
-      `unknown rule '${ruleId}'. Run \`list-rules\` to see registered rules.`,
-    );
-  }
-  if (!isRuleLevel(options.level)) {
-    throw new Error(
-      `invalid level '${options.level}' (expected: off | info | warn | error)`,
-    );
-  }
-  const level = options.level;
+interface ConfigEdit {
+  /** Edit a JSON config object (doctor.config.json or package.json#doctor). */
+  readonly json: (config: JsonConfig) => JsonConfig;
+  /** Edit TS/JS source text; `null` when the shape cannot be edited safely. */
+  readonly source: (source: string) => string | null;
+  /** What to add by hand when the source cannot be edited. */
+  readonly manual: string;
+}
 
+interface EditResult {
+  readonly path: string;
+  readonly created: boolean;
+  readonly content: string;
+}
+
+/**
+ * Apply one edit to the project's doctor config, the way `init` lays it out:
+ * an existing `doctor.config.{ts,mts,js,mjs}` is edited in place, a
+ * `doctor.config.json{,c}` or `package.json#doctor` is edited as data, and
+ * with no config at all a `doctor.config.json` is created.
+ */
+async function editConfig(
+  dir: string,
+  edit: ConfigEdit,
+  dryRun: boolean | undefined,
+): Promise<EditResult> {
   let path: string;
   let content: string;
   let created = false;
@@ -141,14 +141,10 @@ export async function setRuleLevel(
 
   if (sourcePath) {
     path = sourcePath;
-    const edited = upsertRuleInSource(
-      await readFile(sourcePath, 'utf8'),
-      ruleId,
-      level,
-    );
+    const edited = edit.source(await readFile(sourcePath, 'utf8'));
     if (edited === null) {
       throw new Error(
-        `cannot edit ${sourcePath} automatically; add \`rules: { '${ruleId}': '${level}' }\` to it by hand.`,
+        `cannot edit ${sourcePath} automatically; ${edit.manual} by hand.`,
       );
     }
     content = edited;
@@ -157,16 +153,221 @@ export async function setRuleLevel(
     const config = JSON.parse(
       stripJsonComments(await readFile(jsonPath, 'utf8')),
     ) as JsonConfig;
-    content = `${JSON.stringify(withRule(config, ruleId, level), null, 2)}\n`;
+    content = `${JSON.stringify(edit.json(config), null, 2)}\n`;
   } else if (pkg?.doctor !== undefined) {
     path = packageJsonPath;
-    content = `${JSON.stringify({ ...pkg, doctor: withRule(pkg.doctor, ruleId, level) }, null, 2)}\n`;
+    content = `${JSON.stringify({ ...pkg, doctor: edit.json(pkg.doctor) }, null, 2)}\n`;
   } else {
     path = join(dir, 'doctor.config.json');
     created = true;
-    content = `${JSON.stringify(withRule({}, ruleId, level), null, 2)}\n`;
+    content = `${JSON.stringify(edit.json({}), null, 2)}\n`;
   }
 
-  if (!options.dryRun) await writeFile(path, content, 'utf8');
-  return { path, created, level, content };
+  if (!dryRun) await writeFile(path, content, 'utf8');
+  return { path, created, content };
+}
+
+function assertLevel(level: string): RuleLevel {
+  if (!isRuleLevel(level)) {
+    throw new Error(
+      `invalid level '${level}' (expected: off | info | warn | error)`,
+    );
+  }
+  return level;
+}
+
+/**
+ * Set a rule's level in the project's doctor config (see {@link editConfig}).
+ * Throws on an unknown rule id or level, or a TS/JS config it cannot edit
+ * safely.
+ */
+export async function setRuleLevel(
+  options: SetRuleLevelOptions,
+): Promise<SetRuleLevelResult> {
+  const { dir, ruleId } = options;
+  if (isRetiredRuleId(ruleId)) {
+    throw new Error(`${retiredRuleMessage(ruleId)}; it cannot be set.`);
+  }
+  if (defaultRuleLevel(ruleId) === null) {
+    throw new Error(
+      `unknown rule '${ruleId}'. Run \`list-rules\` to see registered rules.`,
+    );
+  }
+  const level = assertLevel(options.level);
+  const result = await editConfig(
+    dir,
+    {
+      json: (config) => withRule(config, ruleId, level),
+      source: (source) => upsertRuleInSource(source, ruleId, level),
+      manual: `add \`rules: { '${ruleId}': '${level}' }\` to it`,
+    },
+    options.dryRun,
+  );
+  return { ...result, level };
+}
+
+export interface SetCategoryLevelOptions {
+  readonly dir: string;
+  readonly category: string;
+  readonly level: string;
+  readonly dryRun?: boolean;
+}
+
+export interface SetCategoryLevelResult extends SetRuleLevelResult {
+  /** Every rule id the edit set, sorted. */
+  readonly ruleIds: readonly string[];
+}
+
+/**
+ * Set every registered rule of one category to `level` in the project's
+ * doctor config, as explicit `rules` entries (the config has no per-category
+ * key). Throws on an unknown category or level.
+ */
+export async function setCategoryLevel(
+  options: SetCategoryLevelOptions,
+): Promise<SetCategoryLevelResult> {
+  const ruleIds = RULE_REGISTRY.filter(
+    (rule) => rule.category === options.category,
+  )
+    .map((rule) => rule.id)
+    .sort();
+  if (ruleIds.length === 0) {
+    const known = [...new Set(RULE_REGISTRY.map((r) => r.category))].sort();
+    throw new Error(
+      `unknown category '${options.category}' (expected: ${known.join(' | ')})`,
+    );
+  }
+  const level = assertLevel(options.level);
+  const result = await editConfig(
+    options.dir,
+    {
+      json: (config) =>
+        ruleIds.reduce((acc, id) => withRule(acc, id, level), config),
+      source: (source) =>
+        ruleIds.reduce<string | null>(
+          (acc, id) =>
+            acc === null ? null : upsertRuleInSource(acc, id, level),
+          source,
+        ),
+      manual: `set the ${ruleIds.length} '${options.category}' rules to '${level}' in \`rules\``,
+    },
+    options.dryRun,
+  );
+  return { ...result, level, ruleIds };
+}
+
+export interface SetTagIgnoredOptions {
+  readonly dir: string;
+  readonly tag: string;
+  /** `true` adds the tag to `ignore.tags`, `false` removes it. */
+  readonly ignored: boolean;
+  readonly dryRun?: boolean;
+}
+
+export interface SetTagIgnoredResult {
+  readonly path: string;
+  readonly created: boolean;
+  readonly content: string;
+  /** `ignore.tags` after the edit. */
+  readonly tags: readonly string[];
+}
+
+function withIgnoredTag(
+  config: JsonConfig,
+  tag: string,
+  ignored: boolean,
+): { config: JsonConfig; tags: string[] } {
+  const ignore = (config.ignore ?? {}) as { tags?: string[] };
+  const current = ignore.tags ?? [];
+  if (!ignored && !current.includes(tag)) return { config, tags: current };
+  const tags = ignored
+    ? [...new Set([...current, tag])]
+    : current.filter((t) => t !== tag);
+  return { config: { ...config, ignore: { ...ignore, tags } }, tags };
+}
+
+const SOURCE_TAGS_ARRAY =
+  /(\bignore\s*:\s*\{[^{}]*?\btags\s*:\s*\[)([^\]]*)(\])/;
+
+function parseTagList(list: string): string[] {
+  return list
+    .split(',')
+    .map((item) => item.trim().replace(/^['"]|['"]$/g, ''))
+    .filter((item) => item !== '');
+}
+
+/**
+ * Add or remove a tag in `ignore.tags` of a TS/JS config without an AST
+ * round-trip. Handles an existing `ignore: { tags: [...] }`, an `ignore`
+ * block without `tags`, and no `ignore` block at all. `null` when the shape
+ * cannot be edited safely.
+ */
+export function upsertIgnoredTagInSource(
+  source: string,
+  tag: string,
+  ignored: boolean,
+): string | null {
+  const match = SOURCE_TAGS_ARRAY.exec(source);
+  if (match) {
+    const items = parseTagList(match[2]);
+    const next = ignored
+      ? [...new Set([...items, tag])]
+      : items.filter((item) => item !== tag);
+    const list = next.map((item) => `'${item}'`).join(', ');
+    return source.replace(SOURCE_TAGS_ARRAY, `$1${list}$3`);
+  }
+  if (!ignored) return source;
+  const ignoreBlock = /\bignore\s*:\s*\{/;
+  if (ignoreBlock.test(source)) {
+    return source.replace(
+      ignoreBlock,
+      (block) => `${block}\n    tags: ['${tag}'],`,
+    );
+  }
+  const configObject = /(?:defineConfig\(\s*\{|export\s+default\s*\{)/;
+  if (configObject.test(source)) {
+    return source.replace(
+      configObject,
+      (open) => `${open}\n  ignore: {\n    tags: ['${tag}'],\n  },`,
+    );
+  }
+  return null;
+}
+
+/**
+ * Add a tag to (or remove it from) `ignore.tags` in the project's doctor
+ * config. An ignored tag turns off every rule carrying it unless the rule has
+ * an explicit `rules` level. Throws on an unknown tag.
+ */
+export async function setTagIgnored(
+  options: SetTagIgnoredOptions,
+): Promise<SetTagIgnoredResult> {
+  const { tag, ignored } = options;
+  if (!(RULE_TAGS as readonly string[]).includes(tag)) {
+    throw new Error(
+      `unknown tag '${tag}' (expected: ${RULE_TAGS.join(' | ')})`,
+    );
+  }
+  let tags: string[] = [];
+  const result = await editConfig(
+    options.dir,
+    {
+      json: (config) => {
+        const next = withIgnoredTag(config, tag, ignored);
+        tags = next.tags;
+        return next.config;
+      },
+      source: (source) => {
+        const edited = upsertIgnoredTagInSource(source, tag, ignored);
+        const list = edited === null ? null : SOURCE_TAGS_ARRAY.exec(edited);
+        tags = list ? parseTagList(list[2]) : [];
+        return edited;
+      },
+      manual: ignored
+        ? `add \`ignore: { tags: ['${tag}'] }\` to it`
+        : `remove '${tag}' from \`ignore.tags\``,
+    },
+    options.dryRun,
+  );
+  return { ...result, tags };
 }

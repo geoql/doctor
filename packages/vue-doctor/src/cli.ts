@@ -44,8 +44,12 @@ import {
   defaultRuleLevel,
   filterReportByRules,
   filterRuleIdsByCategory,
+  RULE_REGISTRY,
   RULE_TAGS,
+  loadConfiguredRules,
+  setCategoryLevel,
   setRuleLevel,
+  setTagIgnored,
   findGitRoot,
   findNestedWorkspaceExclusion,
   parseWarningExitCode,
@@ -121,6 +125,8 @@ interface ListRulesCliFlags {
 interface RulesCliFlags extends ListRulesCliFlags {
   dir: string;
   dryRun?: boolean;
+  configured?: boolean;
+  config?: string;
 }
 
 interface ExplainCliFlags {
@@ -248,19 +254,9 @@ function renderExplain(doc: ExplainableDoc): string {
 }
 
 const VALID_LIST_PRESETS = new Set(['recommended', 'all']);
-const VALID_CATEGORIES = new Set<RuleCategory>([
-  'ai-slop',
-  'reactivity',
-  'composition',
-  'performance',
-  'template',
-  'template-perf',
-  'build-quality',
-  'deps',
-  'dead-code',
-  'sfc',
-  'vue-builtin',
-]);
+const VALID_CATEGORIES = new Set<RuleCategory>(
+  RULE_REGISTRY.map((rule) => rule.category),
+);
 const VALID_SOURCES = new Set<RuleSource>([
   'doctor',
   'oxlint-builtin',
@@ -1106,6 +1102,53 @@ async function runCiInstall(
   process.exitCode = 0;
 }
 
+function renderConfiguredRulesTable(
+  rules: RegisteredRule[],
+  states: Awaited<ReturnType<typeof loadConfiguredRules>>,
+): string {
+  if (rules.length === 0) return 'No rules matched.\n';
+  const lines: string[] = [
+    `@geoql/vue-doctor — ${rules.length} rule${rules.length === 1 ? '' : 's'} as configured (preset: ${states.preset}; config: ${states.configFile ?? 'built-in defaults'})`,
+    '',
+  ];
+  const idWidth = Math.max(...rules.map((r) => r.id.length));
+  for (const r of rules) {
+    const state = states.rules.get(r.id)!;
+    const note = state.changed ? `  (preset: ${state.presetLevel})` : '';
+    lines.push(`  ${r.id.padEnd(idWidth)}  ${state.level.padEnd(5)}${note}`);
+  }
+  return `${lines.join('\n')}\n`;
+}
+
+async function runListConfiguredRules(flags: RulesCliFlags): Promise<void> {
+  try {
+    const rules = listRules(buildListRulesFilter(flags));
+    const states = await loadConfiguredRules(resolve(flags.dir), flags.config);
+    if (flags.json || flags.jsonCompact) {
+      const payload = {
+        count: rules.length,
+        preset: states.preset,
+        configFile: states.configFile ?? null,
+        rules: rules.map((rule) => ({
+          ...rule,
+          configured: states.rules.get(rule.id)!,
+        })),
+      };
+      process.stdout.write(
+        flags.jsonCompact
+          ? JSON.stringify(payload)
+          : `${JSON.stringify(payload, null, 2)}\n`,
+      );
+    } else {
+      process.stdout.write(renderConfiguredRulesTable(rules, states));
+    }
+    process.exitCode = 0;
+  } catch (err) {
+    process.stderr.write(`vue-doctor rules: ${(err as Error).message}\n`);
+    process.exitCode = 2;
+  }
+}
+
 function runListRules(flags: ListRulesCliFlags, command: string): void {
   try {
     const rules = listRules(buildListRulesFilter(flags));
@@ -1147,7 +1190,66 @@ const RULES_EDIT_ARITY: Record<string, number> = {
   set: 2,
   enable: 1,
   disable: 1,
+  category: 2,
+  'ignore-tag': 1,
+  'unignore-tag': 1,
 };
+
+const RULES_EDIT_USAGE: Record<string, string> = {
+  set: '<rule> <off|info|warn|error>',
+  enable: '<rule>',
+  disable: '<rule>',
+  category: '<category> <off|info|warn|error>',
+  'ignore-tag': '<tag>',
+  'unignore-tag': '<tag>',
+};
+
+async function runRulesConfigEdit(
+  action: string,
+  args: string[],
+  flags: RulesCliFlags,
+): Promise<{
+  path: string;
+  created: boolean;
+  content: string;
+  summary: string;
+}> {
+  const dir = resolve(flags.dir);
+  const dryRun = flags.dryRun === true;
+  if (action === 'category') {
+    const result = await setCategoryLevel({
+      dir,
+      category: args[0],
+      level: args[1],
+      dryRun,
+    });
+    return {
+      ...result,
+      summary: `${result.ruleIds.length} '${args[0]}' rules = ${result.level}`,
+    };
+  }
+  if (action === 'ignore-tag' || action === 'unignore-tag') {
+    const result = await setTagIgnored({
+      dir,
+      tag: args[0],
+      ignored: action === 'ignore-tag',
+      dryRun,
+    });
+    return {
+      ...result,
+      summary: `ignore.tags = [${result.tags.join(', ')}]`,
+    };
+  }
+  const ruleId = args[0];
+  const level =
+    action === 'set'
+      ? args[1]
+      : action === 'disable'
+        ? 'off'
+        : (defaultRuleLevel(ruleId) ?? 'error');
+  const result = await setRuleLevel({ dir, ruleId, level, dryRun });
+  return { ...result, summary: `${ruleId} = ${result.level}` };
+}
 
 async function runRulesEdit(
   action: string,
@@ -1157,40 +1259,28 @@ async function runRulesEdit(
   const arity = RULES_EDIT_ARITY[action];
   if (arity === undefined) {
     process.stderr.write(
-      `vue-doctor rules: unknown action '${action}' (expected: list | set | enable | disable | explain)\n`,
+      `vue-doctor rules: unknown action '${action}' (expected: list | set | enable | disable | category | ignore-tag | unignore-tag | explain)\n`,
     );
     process.exitCode = 2;
     return;
   }
   if (args.length !== arity) {
-    const usage = action === 'set' ? '<rule> <off|info|warn|error>' : '<rule>';
+    const usage = RULES_EDIT_USAGE[action];
     process.stderr.write(
       `vue-doctor rules ${action}: usage: rules ${action} ${usage}\n`,
     );
     process.exitCode = 2;
     return;
   }
-  const ruleId = args[0];
   try {
-    const level =
-      action === 'set'
-        ? args[1]
-        : action === 'disable'
-          ? 'off'
-          : (defaultRuleLevel(ruleId) ?? 'error');
-    const result = await setRuleLevel({
-      dir: resolve(flags.dir),
-      ruleId,
-      level,
-      dryRun: flags.dryRun === true,
-    });
+    const result = await runRulesConfigEdit(action, args, flags);
     if (flags.dryRun) {
       process.stdout.write(
         `[dry-run] would write ${result.path}\n${result.content}`,
       );
     } else {
       process.stdout.write(
-        `vue-doctor rules ${action}: ${ruleId} = ${result.level} (${result.created ? 'created' : 'updated'} ${result.path})\n`,
+        `vue-doctor rules ${action}: ${result.summary} (${result.created ? 'created' : 'updated'} ${result.path})\n`,
       );
     }
     process.exitCode = 0;
@@ -1508,7 +1598,7 @@ export async function run(argv: string[] = process.argv): Promise<number> {
   cli
     .command(
       'rules [action] [...args]',
-      'List rules (no action), or edit the project config: set <rule> <off|info|warn|error> | enable <rule> | disable <rule> | explain <rule>',
+      'List rules (no action; --configured shows the effective levels), or edit the project config: set <rule> <off|info|warn|error> | enable <rule> | disable <rule> | category <category> <off|info|warn|error> | ignore-tag <tag> | unignore-tag <tag> | explain <rule>',
     )
     .option('--preset <name>', 'List filter: recommended | all')
     .option('--category <name>', 'List filter: category')
@@ -1521,6 +1611,11 @@ export async function run(argv: string[] = process.argv): Promise<number> {
       default: '.',
     })
     .option('--dry-run', 'Print the edited config, write nothing')
+    .option(
+      '--configured',
+      'With list: show each rule at the level the project config gives it',
+    )
+    .option('--config <path>', 'With list --configured: config file to read')
     .action(
       async (
         action: string | undefined,
@@ -1528,6 +1623,10 @@ export async function run(argv: string[] = process.argv): Promise<number> {
         flags: RulesCliFlags,
       ) => {
         if (action === undefined || action === 'list') {
+          if (flags.configured) {
+            await runListConfiguredRules(flags);
+            return;
+          }
           runListRules(flags, 'rules');
           return;
         }
