@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { computeDiagnosticDelta } from '../baseline/delta.js';
+import { missingSources } from '../baseline/missing-sources.js';
 import type { AuditReport, BaselineSummary, Diagnostic } from '../types.js';
 import { mapLineThroughHunks, type Hunk } from './git-changes.js';
 import type { ScopePlan } from './resolve.js';
@@ -93,8 +94,11 @@ export async function compareWithBaseRevision(
         renamedFiles.set(oldAbs, resolve(options.rootDir, change.path));
       }
     }
+    // A pass that failed or was skipped in the head run has no answer:
+    // its base findings are neither matched nor fixed.
+    const missing = missingSources(report);
     const base = (baseReport?.diagnostics ?? [])
-      .filter((d) => inSnapshot.has(d.file))
+      .filter((d) => inSnapshot.has(d.file) && !missing.has(d.source))
       .map((d) => ({
         ...d,
         file: resolve(options.rootDir, relative(snapshot.root, d.file)),

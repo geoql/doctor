@@ -404,7 +404,7 @@ FAILED: dead-code pass: ENOTDIR: not a directory, mkdir '…/node_modules/.cache
 INCOMPLETE: findings from the passes above are missing.
 ```
 
-`SKIPPED` comes from `skippedCheckReasons` (`--max-duration`). `FAILED` lists passes that threw (`lint`, `dead-code`, `build-quality`, `deps`, `nuxt-project`, `cross-file`) with the first line of the error, capped at 200 characters. The JSON report carries them as additive `failedPasses: [{ pass, reason }]` (schema version stays `1`); a `--project` roll-up concatenates every project's entries. A failed pass does not set `incomplete` (only a time-budget skip does), so baselines keep working.
+`SKIPPED` comes from `skippedCheckReasons` (`--max-duration`). `FAILED` lists passes that threw (`lint`, `dead-code`, `build-quality`, `deps`, `nuxt-project`, `cross-file`) with the first line of the error, capped at 200 characters. The JSON report carries them as additive `failedPasses: [{ pass, reason }]` (schema version stays `1`); a `--project` roll-up concatenates every project's entries. A failed pass sets `incomplete: true`, the same as a time-budget skip: the score was computed without that pass. `skippedCheckReasons` stays time-budget only; `failedPasses` names the failures.
 
 **Why agent-first by default**: each finding is a structured block (`file:`, `code:`, `fix:`, `why:`, `docs:`). An LLM reading this can immediately produce the right edit. A human can read it too, just with less color. `--pretty` gives the colored emoji version for humans who prefer.
 
@@ -479,7 +479,8 @@ Because the dimensions partition the categories, each ruleId belongs to exactly 
 - The JSON report gains additive optional fields (schema version stays `1`): `diagnostics[].fingerprint`, `sourceRevision` (`git rev-parse HEAD`), `configHash` (hash of rules, include/exclude, inline-disable handling, enabled passes), and `baseline: { file, matchedCount, newCount, fixedCount }`.
 - Non-full `--scope` runs (§5) score all findings of the changed files with the §7 formula; `changed` / `lines` narrow only the gate, counts, and listed diagnostics. JSON gains additive `scope: { mode, base? }`; `changed` fills `baseline` with `file: "git:<base>"`. With `--baseline`, the saved report replaces the git base and its findings outside the scanned files are ignored.
 - `contextual` ownership: rules declare a `diffScope` (`RULE_DIFF_SCOPES`). `template-element` = innermost template element minus child elements; `function` = innermost enclosing function minus nested functions; `component` = the SFC, or the `defineComponent(...)` / `export default` in a script file; `file` = whole file. A diagnostic may carry internal `contextRanges` (react.doctor `contextNodes`) that override the rule scope. An unresolvable owner falls back to line matching. Ownership data is never serialized (JSON, SARIF, push).
-- A baseline is rejected (exit 2) when it is not a schema-`1` report, lacks fingerprints or `configHash`, has a different `configHash`, is `incomplete`, is itself a comparison (`baseline` present), or was not a full-scope scan.
+- A baseline is rejected (exit 2) when it is not a schema-`1` report, lacks fingerprints or `configHash`, has a different `configHash`, is `incomplete` (a pass was skipped or failed), is itself a comparison (`baseline` present), or was not a full-scope scan.
+- When the **current** run is incomplete, baseline findings whose `source` belongs to a skipped or failed pass (`lint` → `oxlint`, `template`, `sfc`, `dead-code`, `build-quality` / `nuxt-project` → `project`, `deps`, `cross-file`, time-budget `project` → `project` + `deps` + `cross-file`) are neither matched nor counted as fixed: the run has no answer for them. `--scope changed` applies the same rule to the base revision's findings.
 
 ---
 

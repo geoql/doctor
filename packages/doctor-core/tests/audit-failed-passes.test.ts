@@ -25,6 +25,7 @@ describe('audit failedPasses', () => {
       deadCode: false,
     });
     expect(report.failedPasses).toBeUndefined();
+    expect(report.incomplete).toBe(false);
   });
 
   it('names the lint and dead-code passes when they throw (node_modules is a file)', async () => {
@@ -35,6 +36,7 @@ describe('audit failedPasses', () => {
       'lint',
       'dead-code',
     ]);
+    expect(report.incomplete).toBe(true);
     for (const failure of report.failedPasses!) {
       expect(failure.reason).toMatch(/^ENOTDIR: not a directory/);
     }

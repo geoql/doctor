@@ -9,6 +9,7 @@ import {
 } from '../scope/git-changes.js';
 import type { AuditReport } from '../types.js';
 import { computeDiagnosticDelta, type DeltaDiagnostic } from './delta.js';
+import { missingSources } from './missing-sources.js';
 
 export class BaselineError extends Error {
   constructor(message: string) {
@@ -24,6 +25,7 @@ const BaselineDiagnosticSchema = z
     ruleId: z.string(),
     message: z.string(),
     fingerprint: z.string().optional(),
+    source: z.string().optional(),
   })
   .loose();
 
@@ -71,7 +73,9 @@ export function readBaselineReport(file: string): BaselineReport {
     );
   }
   if (report.incomplete === true) {
-    fail('the report is incomplete (time budget exhausted); re-run the scan.');
+    fail(
+      'the report is incomplete (a pass was skipped or failed); re-run the scan.',
+    );
   }
   if (report.scope !== undefined && report.scope.mode !== 'full') {
     fail(
@@ -150,13 +154,18 @@ export async function applyBaseline(
       `Cannot use baseline report "${options.baselineFile}": it was produced with different finding-affecting settings (rules, preset, category/dimension filters, include/exclude, inline-disable handling, or enabled passes). Regenerate it with the current settings.`,
     );
   }
-  const base: DeltaDiagnostic[] = baseline.diagnostics.map((d) => ({
-    file: resolve(report.rootDir, d.file),
-    line: d.line,
-    ruleId: d.ruleId,
-    message: d.message,
-    fingerprint: d.fingerprint,
-  }));
+  // A pass that did not run here has no answer: its baseline findings are
+  // neither matched nor fixed.
+  const missing = missingSources(report);
+  const base: DeltaDiagnostic[] = baseline.diagnostics
+    .filter((d) => d.source === undefined || !missing.has(d.source))
+    .map((d) => ({
+      file: resolve(report.rootDir, d.file),
+      line: d.line,
+      ruleId: d.ruleId,
+      message: d.message,
+      fingerprint: d.fingerprint,
+    }));
   const git = baseline.sourceRevision
     ? await readGitContext(report.rootDir, baseline.sourceRevision)
     : undefined;
