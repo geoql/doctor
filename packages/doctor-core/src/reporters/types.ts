@@ -4,6 +4,7 @@ import type {
   Diagnostic,
   ReportScope,
   FailedPass,
+  PushReportInfo,
   SkippedCheckReason,
 } from '../types.js';
 import type { Framework } from '../types/project-info.js';
@@ -33,6 +34,8 @@ export interface ReporterInput {
   readonly configHash?: string;
   readonly baseline?: BaselineSummary;
   readonly scope?: ReportScope;
+  /** `--push` outcome the JSON report carries (e.g. the GitHub check-run URL). */
+  readonly push?: PushReportInfo;
   /**
    * Whether test/story-file findings count toward the score and the gate.
    * Default `false`, matching `audit()`.

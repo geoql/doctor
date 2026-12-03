@@ -189,6 +189,7 @@ describe('buildPushPayload', () => {
     'GITHUB_SHA',
     'GITHUB_REF_NAME',
     'GITHUB_PR_NUMBER',
+    'GITHUB_EVENT_PATH',
   ] as const;
   let savedCiEnv: Record<string, string | undefined> = {};
 

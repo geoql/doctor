@@ -18,7 +18,7 @@ Full docs, rule reference, config, and scoring live at [docs.the-doctor.report](
 
 ## Hosted dashboard (optional)
 
-The CLI is the whole product and stays free. If you want the score tracked over time instead of just printed once, [the-doctor.report](https://the-doctor.report/?utm_source=github&utm_medium=readme&utm_campaign=repo-pitch) is a hosted dashboard: push a run from CI with `--push`, and it keeps the score trend, per-rule findings, and per-branch history for each project. It stores rule IDs, severities, and file paths only — never your source, snippets, or messages. Nothing about local CLI usage phones home; the dashboard is opt-in and gated behind your own API key.
+The CLI is the whole product and stays free. If you want the score tracked over time instead of just printed once, [the-doctor.report](https://the-doctor.report/?utm_source=github&utm_medium=readme&utm_campaign=repo-pitch) is a hosted dashboard: push a run from CI with `--push`, and it keeps the score trend, per-rule findings, and per-branch history for each project. It stores rule IDs, severities, and file paths only — never your source, snippets, or messages. Nothing about local CLI usage phones home; the dashboard is opt-in and gated behind your own API key, or, in GitHub Actions, a keyless OIDC token (`permissions: id-token: write` plus the the-doctor.report GitHub App).
 
 ## Ecosystem
 
@@ -85,26 +85,26 @@ geoql/doctor/
 
 Both `vue-doctor` and `nuxt-doctor` share the same surface. Key flags:
 
-| Flag                                     | Purpose                                                                                        |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `--preset <name>`                        | Base preset: `minimal` \| `recommended` \| `strict` \| `all`                                   |
-| `--format <kind>`                        | `agent` (default) \| `pretty` \| `json` \| `json-compact` \| `sarif` \| `html` \| `pr-comment` |
-| `--fail-on <level>`                      | Exit non-zero on `error` \| `warn` \| `none` (default `error`)                                 |
-| `--threshold <n>`                        | Minimum passing score 0-100                                                                    |
-| `--rule <id:level>`                      | Override one rule (repeatable), e.g. `--rule a/b:off`                                          |
-| `--fix`                                  | Auto-fix oxlint-pass findings in place (full scan only)                                        |
-| `--diff` / `--staged` / `--full`         | Scope to changed, staged, or all files                                                         |
-| `--category <cat>` / `--dimension <dim>` | Score only rules in a category or dimension (repeatable)                                       |
-| `--max-duration <seconds>`               | Soft time budget; on timeout, return partial results (`incomplete` + `skippedCheckReasons`)    |
-| `--include-test-files`                   | Score findings in test/story files too (reported but unscored by default)                      |
-| `--include-test-files`                   | Score findings in test/story files too (reported but unscored by default)                      |
-| `--score`                                | Print only the integer score                                                                   |
-| `--output <file>`                        | Write the report to a file                                                                     |
-| `--pr-comment`                           | Emit a Markdown PR-comment body                                                                |
-| `--push`                                 | POST privacy-stripped findings to the SaaS (needs `DOCTOR_API_KEY` or `--api-key`)             |
-| `--push-url <url>`                       | Findings endpoint (default `https://app.the-doctor.report/api/v1/findings`)                    |
-| `--api-key <key>`                        | the-doctor.report API key (`doc_…`), or set `DOCTOR_API_KEY`                                   |
-| `--push-project <slug>`                  | Dashboard project slug, e.g. `owner/repo` (defaults to the audited dir name)                   |
+| Flag                                     | Purpose                                                                                                                    |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `--preset <name>`                        | Base preset: `minimal` \| `recommended` \| `strict` \| `all`                                                               |
+| `--format <kind>`                        | `agent` (default) \| `pretty` \| `json` \| `json-compact` \| `sarif` \| `html` \| `pr-comment`                             |
+| `--fail-on <level>`                      | Exit non-zero on `error` \| `warn` \| `none` (default `error`)                                                             |
+| `--threshold <n>`                        | Minimum passing score 0-100                                                                                                |
+| `--rule <id:level>`                      | Override one rule (repeatable), e.g. `--rule a/b:off`                                                                      |
+| `--fix`                                  | Auto-fix oxlint-pass findings in place (full scan only)                                                                    |
+| `--diff` / `--staged` / `--full`         | Scope to changed, staged, or all files                                                                                     |
+| `--category <cat>` / `--dimension <dim>` | Score only rules in a category or dimension (repeatable)                                                                   |
+| `--max-duration <seconds>`               | Soft time budget; on timeout, return partial results (`incomplete` + `skippedCheckReasons`)                                |
+| `--include-test-files`                   | Score findings in test/story files too (reported but unscored by default)                                                  |
+| `--include-test-files`                   | Score findings in test/story files too (reported but unscored by default)                                                  |
+| `--score`                                | Print only the integer score                                                                                               |
+| `--output <file>`                        | Write the report to a file                                                                                                 |
+| `--pr-comment`                           | Emit a Markdown PR-comment body                                                                                            |
+| `--push`                                 | POST privacy-stripped findings to the SaaS (`DOCTOR_API_KEY` / `--api-key`, or keyless GitHub OIDC with `id-token: write`) |
+| `--push-url <url>`                       | Findings endpoint (default `https://app.the-doctor.report/api/v1/findings`)                                                |
+| `--api-key <key>`                        | the-doctor.report API key (`doc_…`), or set `DOCTOR_API_KEY`                                                               |
+| `--push-project <slug>`                  | Dashboard project slug, e.g. `owner/repo` (defaults to the audited dir name)                                               |
 
 Subcommands: `list-rules`, `explain <ruleId>`, `inspect [dir]`, `init [dir]`, `ci install [dir]` (scaffold a CI workflow that runs `geoql/doctor-action@v2`), `design [dir]` (focused design-quality scan via [shadscan-vue](https://github.com/vinayakkulkarni/shadscan-vue) — separate 0-100 design score). Run `vue-doctor --help` for the complete list. The JSON report's `projectInfo.frameworkDetected` boolean tells a real Vue/Nuxt audit apart from a scan that found no project.
 
