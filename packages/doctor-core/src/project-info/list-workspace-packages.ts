@@ -28,17 +28,41 @@ function parsePackageGlobs(yaml: string): string[] {
   return globs;
 }
 
+/** `workspaces` of a root package.json: an array, or `{ packages: [...] }`. */
+async function packageJsonWorkspaceGlobs(root: string): Promise<string[]> {
+  const workspaces = (await readPackageJson(root))?.workspaces;
+  if (Array.isArray(workspaces)) return workspaces;
+  return workspaces?.packages ?? [];
+}
+
+/**
+ * Packages of the workspace that contains `rootDir`: pnpm
+ * (`pnpm-workspace.yaml`) or npm / yarn / bun (`package.json#workspaces`).
+ * `!glob` entries exclude directories.
+ */
 export async function listWorkspacePackages(
   rootDir: string,
 ): Promise<WorkspacePackage[]> {
   const { root, kind } = await findMonorepoRoot(rootDir);
-  if (kind !== 'pnpm') return [];
+  if (kind === null || kind === 'turbo') return [];
 
-  const yaml = await readFile(join(root, 'pnpm-workspace.yaml'), 'utf8');
-  const globs = parsePackageGlobs(yaml);
+  const globs =
+    kind === 'pnpm'
+      ? parsePackageGlobs(
+          await readFile(join(root, 'pnpm-workspace.yaml'), 'utf8'),
+        )
+      : await packageJsonWorkspaceGlobs(root);
   const manifests = await glob(
-    globs.map((g) => `${g}/package.json`),
-    { cwd: root, absolute: true, onlyFiles: true, dot: false },
+    globs.filter((g) => !g.startsWith('!')).map((g) => `${g}/package.json`),
+    {
+      cwd: root,
+      absolute: true,
+      onlyFiles: true,
+      dot: false,
+      ignore: globs
+        .filter((g) => g.startsWith('!'))
+        .map((g) => `${g.slice(1)}/package.json`),
+    },
   );
 
   const packages: WorkspacePackage[] = [];

@@ -32,7 +32,7 @@ export interface LoadDoctorConfigOptions {
   readonly explicitPath?: string;
   readonly presetOverride?: string;
   /**
-   * Add the pnpm workspace root's `ignore.files` when `rootDir` is a
+   * Add the workspace root's `ignore.files` when `rootDir` is a
    * workspace member (default `true`).
    */
   readonly inheritWorkspaceIgnores?: boolean;
@@ -51,14 +51,14 @@ function rebaseWorkspaceIgnore(pattern: string, prefix: string): string | null {
 }
 
 /**
- * `ignore.files` of the pnpm workspace root's doctor config, rebased onto
+ * `ignore.files` of the workspace root's doctor config, rebased onto
  * `rootDir`, when `rootDir` is a declared member of that workspace. A member
  * scanned on its own then skips what the workspace told doctor to skip.
  */
 async function inheritedWorkspaceIgnores(rootDir: string): Promise<string[]> {
   const root = resolve(rootDir);
   const { root: workspaceRoot, kind } = await findMonorepoRoot(root);
-  if (kind !== 'pnpm' || resolve(workspaceRoot) === root) return [];
+  if (kind === null || resolve(workspaceRoot) === root) return [];
   const members = await listWorkspacePackages(root);
   if (!members.some((pkg) => resolve(pkg.dir) === root)) return [];
   const prefix = relative(workspaceRoot, root).split(sep).join('/');
