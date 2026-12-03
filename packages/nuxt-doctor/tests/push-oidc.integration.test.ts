@@ -42,7 +42,10 @@ interface Captured {
 }
 
 /** Plays GitHub's OIDC token endpoint (`/oidc`) and the SaaS ingest (`/api/v1/findings`). */
-async function startServer(ingestBody: unknown): Promise<{
+async function startServer(
+  ingestBody: unknown,
+  ingestStatus = 200,
+): Promise<{
   server: Server;
   origin: string;
   captured: Captured[];
@@ -59,10 +62,11 @@ async function startServer(ingestBody: unknown): Promise<{
         headers: req.headers,
         body: Buffer.concat(chunks).toString('utf-8'),
       });
-      res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(
-        JSON.stringify(url.startsWith('/oidc') ? { value: JWT } : ingestBody),
-      );
+      const oidc = url.startsWith('/oidc');
+      res.writeHead(oidc ? 200 : ingestStatus, {
+        'content-type': 'application/json',
+      });
+      res.end(JSON.stringify(oidc ? { value: JWT } : ingestBody));
     });
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -178,6 +182,56 @@ describe('nuxt-doctor --push with GitHub Actions OIDC (real CLI + local HTTP ser
       expect(text).toContain(CHECK_RUN_URL);
       expect(text).not.toContain(JWT);
       expect(text).not.toContain(RUNTIME_TOKEN);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+
+  it('sends no project on an OIDC push without --push-project (the server uses the token repository)', async () => {
+    const { server, origin, captured } = await startServer({ ok: true });
+    try {
+      enterActions(origin);
+      await run([
+        'node',
+        'nuxt-doctor',
+        '--no-dead-code',
+        '--push',
+        '--push-url',
+        `${origin}/api/v1/findings`,
+        violationDir,
+      ]);
+      const ingest = captured.find((c) => c.method === 'POST')!;
+      expect('project' in JSON.parse(ingest.body)).toBe(false);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+
+  it('prints the no-key notice while the server has no GitHub App yet (503 github_app_not_configured)', async () => {
+    const { server, origin } = await startServer(
+      {
+        message: 'GitHub App not configured',
+        data: { code: 'github_app_not_configured' },
+      },
+      503,
+    );
+    try {
+      enterActions(origin);
+      const code = await run([
+        'node',
+        'nuxt-doctor',
+        '--no-dead-code',
+        '--push',
+        '--push-url',
+        `${origin}/api/v1/findings`,
+        violationDir,
+      ]);
+      expect(code).toBe(1);
+      const text = stderr.join('');
+      expect(text).toContain(
+        'nuxt-doctor: --push enabled but neither --api-key nor DOCTOR_API_KEY is set; skipping push (no findings were sent).',
+      );
+      expect(text).not.toContain('--push failed');
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }

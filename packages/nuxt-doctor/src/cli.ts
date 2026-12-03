@@ -29,6 +29,7 @@ import {
   mergeScopeParts,
   normalizeInitAnswers,
   planInit,
+  describePushFailure,
   describePushSkip,
   pushFindings,
   resolvePushAuth,
@@ -779,11 +780,14 @@ async function maybePushFindings(
   const url = flags.pushUrl;
   // --push-project is intentionally separate from --project (the #27 workspace
   // aggregation filter); reusing --project would make the CLI treat the SaaS
-  // slug as a workspace package name and audit nothing.
-  const project: string =
+  // slug as a workspace package name and audit nothing. An OIDC push without
+  // --push-project sends none: the server takes the token's repository.
+  const project: string | undefined =
     flags.pushProject && flags.pushProject.length > 0
       ? flags.pushProject
-      : basename(rootDir);
+      : auth.kind === 'oidc'
+        ? undefined
+        : basename(rootDir);
   const workspace: string | undefined =
     flags.pushWorkspace && flags.pushWorkspace.length > 0
       ? flags.pushWorkspace
@@ -807,11 +811,7 @@ async function maybePushFindings(
     gate,
   });
   if (!result.ok) {
-    const detail =
-      result.status !== undefined ? ` (HTTP ${result.status})` : '';
-    process.stderr.write(
-      `nuxt-doctor: --push failed${detail}: ${result.error}. Audit exit code is unchanged.\n`,
-    );
+    process.stderr.write(describePushFailure('nuxt-doctor', result));
     return undefined;
   }
   process.stderr.write(

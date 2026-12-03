@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import {
   buildPushPayload,
+  describePushFailure,
   describePushSkip,
   oidcAudience,
   pushFindings,
@@ -163,6 +164,37 @@ describe('describePushSkip', () => {
     expect(msg).toContain('no findings were sent');
     expect(msg.endsWith('\n')).toBe(true);
     expect(msg.trimEnd().includes('\n')).toBe(false);
+  });
+});
+
+describe('describePushFailure', () => {
+  it('falls back to the no-key skip notice while the server has no GitHub App (dark launch)', () => {
+    expect(
+      describePushFailure('vue-doctor', {
+        ok: false,
+        status: 503,
+        code: 'github_app_not_configured',
+        error: 'HTTP 503',
+      }),
+    ).toBe(describePushSkip('vue-doctor', 'no-key'));
+  });
+
+  it('prints the failure with its status and keeps the exit-code promise', () => {
+    expect(
+      describePushFailure('nuxt-doctor', {
+        ok: false,
+        status: 403,
+        code: 'project_mismatch',
+        error: 'HTTP 403 Forbidden: x (project_mismatch)',
+      }),
+    ).toBe(
+      'nuxt-doctor: --push failed (HTTP 403): HTTP 403 Forbidden: x (project_mismatch). Audit exit code is unchanged.\n',
+    );
+    expect(
+      describePushFailure('vue-doctor', { ok: false, error: 'ECONNREFUSED' }),
+    ).toBe(
+      'vue-doctor: --push failed: ECONNREFUSED. Audit exit code is unchanged.\n',
+    );
   });
 });
 
@@ -485,7 +517,53 @@ describe('pushFindings — GitHub OIDC (local HTTP server)', () => {
       expect(result.error).toContain(
         'The GitHub App is not installed on this repository',
       );
-      expect(result.error).toContain(`${origin}/settings`);
+      expect(result.error).toContain(`${origin}/settings/integrations`);
+      expect(result.ok ? undefined : result.code).toBe(
+        'github_app_not_installed',
+      );
+    } finally {
+      await close(server);
+    }
+  });
+
+  it('reads data.code for every server error, and hints only for an unlinked or missing app', async () => {
+    const cases: Array<[number, string, boolean]> = [
+      [403, 'github_installation_not_linked', true],
+      [401, 'oidc_audience_mismatch', false],
+      [403, 'project_mismatch', false],
+    ];
+    for (const [status, code, hint] of cases) {
+      const { server, origin } = await startServer({
+        '/api/v1/findings': (_req, res) =>
+          json(res, status, { message: 'nope', data: { code } }),
+      });
+      try {
+        const result = await pushFindings({
+          ...baseOpts,
+          url: `${origin}/api/v1/findings`,
+          apiKey: 'doc_x',
+        });
+        expect(result.ok ? undefined : result.code).toBe(code);
+        expect(result.error).toContain(`: nope (${code})`);
+        expect(result.error?.includes('/settings/integrations')).toBe(hint);
+      } finally {
+        await close(server);
+      }
+    }
+  });
+
+  it('omits project from the body when none is given (OIDC derives it from the token)', async () => {
+    const { server, origin, captured } = await startServer({
+      '/api/v1/findings': (_req, res) => json(res, 200, {}),
+    });
+    try {
+      const { project: _drop, ...noProject } = baseOpts;
+      await pushFindings({
+        ...noProject,
+        url: `${origin}/api/v1/findings`,
+        apiKey: 'doc_x',
+      });
+      expect('project' in JSON.parse(captured[0]!.body)).toBe(false);
     } finally {
       await close(server);
     }

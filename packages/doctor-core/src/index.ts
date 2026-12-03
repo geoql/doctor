@@ -211,6 +211,7 @@ export {
 export {
   API_KEY_ENV,
   buildPushPayload,
+  describePushFailure,
   describePushSkip,
   oidcAudience,
   pushFindings,

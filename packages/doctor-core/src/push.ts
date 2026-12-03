@@ -27,7 +27,8 @@ export interface PushGate {
 }
 
 export interface PushPayloadInput {
-  project: string;
+  /** Dashboard slug. Optional on OIDC pushes (the server takes it from the token). */
+  project?: string;
   /** Which CLI produced the run (`vue` | `nuxt`); names the check run. */
   framework?: 'vue' | 'nuxt';
   gate?: PushGate;
@@ -61,7 +62,8 @@ export type PushAuth =
   | { kind: 'none'; reason: PushSkipReason };
 
 interface PushBaseOptions {
-  project: string;
+  /** Dashboard slug. Omit on an OIDC push to let the server use the token's repository. */
+  project?: string;
   framework?: 'vue' | 'nuxt';
   gate?: PushGate;
   /** Monorepo sub-app path forwarded to the SaaS so two frameworks in one repo keep separate score series. */
@@ -94,7 +96,13 @@ export type PushResult =
       checkRunUrl?: string;
       error?: undefined;
     }
-  | { ok: false; status?: number; error: string };
+  | {
+      ok: false;
+      status?: number;
+      /** The server's `data.code` (e.g. `github_app_not_installed`). */
+      code?: string;
+      error: string;
+    };
 
 const PUSH_TIMEOUT_MS = 5000;
 
@@ -139,6 +147,21 @@ export function describePushSkip(tool: string, reason: PushSkipReason): string {
     return `${tool}: --push enabled but neither --api-key nor DOCTOR_API_KEY is set; skipping push (no findings were sent).\n`;
   }
   return `${tool}: --push in GitHub Actions has no API key and no OIDC token: add \`permissions: id-token: write\` to the job (keyless push through the the-doctor.report GitHub App) or set DOCTOR_API_KEY; skipping push (no findings were sent).\n`;
+}
+
+/**
+ * The one-line stderr notice for a failed push. A server without a GitHub
+ * App yet (dark launch) gets the no-key skip notice instead.
+ */
+export function describePushFailure(
+  tool: string,
+  result: Extract<PushResult, { ok: false }>,
+): string {
+  if (result.code === 'github_app_not_configured') {
+    return describePushSkip(tool, 'no-key');
+  }
+  const detail = result.status !== undefined ? ` (HTTP ${result.status})` : '';
+  return `${tool}: --push failed${detail}: ${result.error}. Audit exit code is unchanged.\n`;
 }
 
 /** The OIDC audience for a push: the origin of the push URL. */
@@ -237,7 +260,7 @@ function readPullRequestEvent(): PullRequestRef {
  */
 export function buildPushPayload(input: PushPayloadInput): PushPayload {
   const payload: PushPayload = {
-    project: input.project,
+    ...(input.project ? { project: input.project } : {}),
     score: input.score,
     errorCount: input.errorCount,
     warnCount: input.warnCount,
@@ -340,17 +363,33 @@ async function fetchOidcToken(
   }
 }
 
-/** `HTTP 403 Forbidden: <server message>`, plus an install hint for GitHub App errors. */
-function describeHttpError(res: Response, text: string, url: string): string {
+/** Server codes a user fixes on the dashboard's Integrations page. */
+const INSTALL_HINT_CODES: ReadonlySet<string> = new Set([
+  'github_app_not_installed',
+  'github_installation_not_linked',
+]);
+
+/**
+ * `HTTP 403 Forbidden: <message> (<data.code>)` from an h3 error body, plus an
+ * install hint when the GitHub App is missing or not connected.
+ */
+function describeHttpError(
+  res: Response,
+  text: string,
+  url: string,
+): { error: string; code?: string } {
   const head = `HTTP ${res.status} ${res.statusText}`.trim();
   const body = parseJson(text);
-  const message =
-    isRecord(body) && typeof body.message === 'string' ? body.message : '';
-  const code = /\bgithub_[a-z_]+\b/.exec(text)?.[0];
-  const hint = code
-    ? ` (${code}). Install the the-doctor.report GitHub App on the repository and connect it at ${oidcAudience(url)}/settings.`
+  if (!isRecord(body)) return { error: head };
+  const message = typeof body.message === 'string' ? `: ${body.message}` : '';
+  const data = body.data;
+  const code =
+    isRecord(data) && typeof data.code === 'string' ? data.code : undefined;
+  if (code === undefined) return { error: `${head}${message}` };
+  const hint = INSTALL_HINT_CODES.has(code)
+    ? `. Install the the-doctor.report GitHub App on the repository and connect it at ${oidcAudience(url)}/settings/integrations`
     : '';
-  return `${head}${message ? `: ${message}` : ''}${hint}`;
+  return { error: `${head}${message} (${code})${hint}`, code };
 }
 
 function readCheckRunUrl(text: string): string | undefined {
@@ -423,7 +462,7 @@ export async function pushFindings(opts: PushOptions): Promise<PushResult> {
     return {
       ok: false,
       status: res.status,
-      error: describeHttpError(res, text, opts.url),
+      ...describeHttpError(res, text, opts.url),
     };
   } catch (err) {
     return { ok: false, error: errorMessage(err) };
