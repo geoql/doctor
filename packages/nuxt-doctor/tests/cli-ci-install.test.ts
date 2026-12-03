@@ -107,7 +107,7 @@ describe('nuxt-doctor ci install', () => {
     expect(existsSync(join(dir, WORKFLOW_REL))).toBe(true);
     const pr = readFileSync(join(dir, PR_WORKFLOW_REL), 'utf-8');
     expect(pr).toContain('uses: geoql/doctor-action@v2');
-    expect(pr).toContain("diff: 'true'");
+    expect(pr).toContain('scope: files');
   });
 
   it('disables PR comments with --no-comments', async () => {
@@ -224,13 +224,6 @@ describe('nuxt-doctor ci install', () => {
     const code = await run(['node', 'nuxt-doctor', 'ci', 'install', dir]);
     expect(code).toBe(2);
     expect(existsSync(join(dir, WORKFLOW_REL))).toBe(false);
-  });
-
-  it('rejects unknown ci actions like upgrade with exit 2', async () => {
-    const { run } = await import('../src/cli.js');
-    const code = await run(['node', 'nuxt-doctor', 'ci', 'upgrade', dir]);
-    expect(code).toBe(2);
-    expect(stderr.join('')).toContain("unknown action 'upgrade'");
   });
 
   it('rejects ci config with exit 2', async () => {

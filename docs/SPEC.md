@@ -324,6 +324,11 @@ SUBCOMMANDS
                            set | enable | disable | category | ignore-tag | unignore-tag | explain
   explain <rule-id>        show full rule docs in terminal
   inspect [dir]            print detected project capabilities (framework, version, modules)
+  ci install [dir]         scaffold .github/workflows/doctor.yml (geoql/doctor-action@v2) or a GitLab job
+  ci upgrade [dir]         rewrite installed doctor workflows to the current template, line by line:
+                           doctor-action @v0/@v1 → @v2, actions/checkout → @v7, diff: 'true' →
+                           scope: files (SHA/branch pins kept + noted); --dry-run; idempotent;
+                           exit 1 when no workflow uses geoql/doctor-action
   install [dir]            scaffold the agent SKILL.md; --agent-hooks also writes Claude Code
                            (.claude/settings.json Stop) + Cursor (.cursor/hooks.json stop)
                            end-of-turn hooks that audit changed files (idempotent, merged)
