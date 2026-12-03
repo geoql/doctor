@@ -7,7 +7,7 @@
 
 ## Project Overview
 
-**`@geoql/doctor`** is a 5-package pnpm monorepo of CLI tools and `oxlint` plugins that **audit Vue 3 + Nuxt 4 codebases** for performance, correctness, security, and AI-agent anti-patterns. It does NOT generate, scaffold, or render — it _critiques_ the code your agent just wrote.
+**`@geoql/doctor`** is a pnpm monorepo (9 published packages, plus a private VS Code extension, a private benchmark workspace, and the `apps/docs` site) of CLI tools, linter plugins, and an LSP server that **audit Vue 3 + Nuxt 4 codebases** for performance, correctness, security, and AI-agent anti-patterns. It does NOT generate, scaffold, or render — it _critiques_ the code your agent just wrote.
 
 | Package                              | Type             | Purpose                                                                                                                                                                          |
 | ------------------------------------ | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -16,6 +16,13 @@
 | `packages/oxlint-plugin-nuxt-doctor` | oxlint JS plugin | Nuxt 4 anti-patterns (hydration traps, server-route mistakes, AI-slop). Pairs with the Vue plugin.                                                                               |
 | `packages/vue-doctor`                | CLI              | `npx -y @geoql/vue-doctor` — runs `doctor-core` over a Vue 3 project.                                                                                                            |
 | `packages/nuxt-doctor`               | CLI              | `npx -y @geoql/nuxt-doctor` — runs `doctor-core` over a Nuxt 4 project.                                                                                                          |
+| `packages/doctor-rule-core`          | library          | Linter-neutral rule cores (ESTree/JS-AST only) shared by the oxlint and ESLint plugins.                                                                                          |
+| `packages/eslint-plugin-vue-doctor`  | ESLint plugin    | Flat-config ESLint plugin for Vue 3, built on the same rule cores as the oxlint Vue plugin.                                                                                      |
+| `packages/eslint-plugin-nuxt-doctor` | ESLint plugin    | Flat-config ESLint plugin for Nuxt 4, built on the same rule cores as the oxlint Nuxt plugin.                                                                                    |
+| `packages/doctor-language-server`    | LSP server       | Runs the `doctor-core` audit engine over Vue/Nuxt files and publishes diagnostics over stdio.                                                                                    |
+| `packages/vscode-doctor`             | VS Code ext      | Private. Thin client that launches `doctor-language-server`. Excluded from the coverage gate.                                                                                    |
+| `packages/benchmark`                 | benchmark        | Private. Measures doctor against eslint-plugin-vue. Excluded from the coverage gate.                                                                                             |
+| `apps/docs`                          | Nuxt site        | Private. docs.the-doctor.report.                                                                                                                                                 |
 
 **Scope is deliberately narrow:** Vue 3 only, Nuxt 4 only (`compatibilityVersion: 4`, `app/` dir). There is no Nuxt 3 support, no Vue 2 support, and **no compatibility shims** — do not add them.
 
@@ -25,19 +32,19 @@ The author of this repo is also the primary downstream consumer; correctness > c
 
 ## Tech Stack & Tooling
 
-| Layer           | Choice                                                  | Notes                                                                                                                                                                                                                       |
-| --------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Language        | TypeScript only                                         | `tsconfig.base.json`: `target: esnext`, `module: esnext`, `moduleResolution: bundler`, `strict: true`                                                                                                                       |
-| Build           | **vite-plus** (`vp`)                                    | Root `vite.config.ts` carries only `lint:` + `fmt:` blocks. Each `packages/*/vite.config.ts` carries a `pack:` block with `platform: 'neutral'`, `format: ['esm']`, `dts: true`.                                            |
-| Lint            | oxlint (via `vp lint`)                                  | Plugins: root = `['typescript','vue','import']`; per-package = `['typescript','import']`. No `rules` block — vite-plus's `vp lint` ignores it; rule levels come from the enabled plugins' defaults.                         |
-| Format          | oxfmt (via `vp fmt`)                                    | `singleQuote: true`; `trailingComma: 'all'`; `lf` line endings                                                                                                                                                              |
-| Tests           | vitest 5 via `vp test` (merged v8)                      | Root `vitest.config.ts` defines `projects: ['packages/*', 'scripts']`. 100% thresholds on `packages/*/src/**/*.ts`. `scripts/` and `packages/benchmark/` are excluded from the coverage gate.                               |
-| Package manager | **pnpm v12.15.0** (pinned)                              | `packageManager` pins pnpm; `devEngines.runtime` pins Node `>=26.12.1` (pnpm downloads it). No `.nvmrc`, no corepack. Never use `bunx`, never use `npm` for tasks.                                                          |
-| Commit linting  | commitlint + husky + lint-staged                        | Husky `commit-msg` runs `pnpm exec commitlint --edit` and injects a `Signed-off-by` trailer from `git config user.{name,email}`.                                                                                            |
-| Release         | release-please (manifest mode, `node-workspace` plugin) | One PR per release, covers all 5 packages.                                                                                                                                                                                  |
-| Publishing      | **npm** + **JSR** in parallel                           | `pnpm pack` + `npm publish <tarball> --provenance --access public --tag <tag>` for npm. Per-package `jsr.json` synced via `scripts/bump-jsr-version.ts`.                                                                    |
-| Provenance      | GitHub OIDC                                             | `--provenance` REQUIRES the GH repo to be public and the package to already exist on npm (OIDC cannot create never-published packages).                                                                                     |
-| Linter runtime  | oxlint 1.67.0                                           | Bundled by vite-plus. The bare `node_modules/.bin/oxlint` is the vite-plus IDE wrapper and hard-exits 1 — always invoke `vp lint` or call the real `oxlint@<ver>/node_modules/oxlint/bin/oxlint` from a pnpm-resolved path. |
+| Layer           | Choice                                                  | Notes                                                                                                                                                                                                                                                                                                |
+| --------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language        | TypeScript only                                         | `tsconfig.base.json`: `target: esnext`, `module: esnext`, `moduleResolution: bundler`, `strict: true`                                                                                                                                                                                                |
+| Build           | **vite-plus** (`vp`)                                    | Root `vite.config.ts` carries only `lint:` + `fmt:` blocks. Each `packages/*/vite.config.ts` carries a `pack:` block with `platform: 'neutral'`, `format: ['esm']`, `dts: true`.                                                                                                                     |
+| Lint            | oxlint (via `vp lint`)                                  | Plugins: root = `['typescript','vue','import']`; per-package = `['typescript','import']`. No `rules` block — vite-plus's `vp lint` ignores it; rule levels come from the enabled plugins' defaults.                                                                                                  |
+| Format          | oxfmt (via `vp fmt`)                                    | `singleQuote: true`; `trailingComma: 'all'`; `lf` line endings                                                                                                                                                                                                                                       |
+| Tests           | vitest 5 via `vp test` (merged v8)                      | Root `vitest.config.ts` defines `projects: ['packages/*', 'scripts', 'apps/docs']`. 100% thresholds on `packages/*/src/**/*.ts`. `scripts/` and `packages/benchmark/` are excluded from the coverage gate.                                                                                           |
+| Package manager | **pnpm v12.25.1** (pinned)                              | `packageManager` pins pnpm; `devEngines.runtime` pins Node `>=24.11.0` (pnpm downloads it). No `.nvmrc`, no corepack. Never use `bunx`, never use `npm` for tasks.                                                                                                                                   |
+| Commit linting  | commitlint + husky + lint-staged                        | Husky `commit-msg` runs `pnpm exec commitlint --edit` and injects a `Signed-off-by` trailer from `git config user.{name,email}`.                                                                                                                                                                     |
+| Release         | release-please (manifest mode, `node-workspace` plugin) | One PR per release, covers all 9 published packages.                                                                                                                                                                                                                                                 |
+| Publishing      | **npm** + **JSR** in parallel                           | `pnpm pack` + `npm publish <tarball> --provenance --access public --tag <tag>` for npm. Per-package `jsr.json` (8 packages) synced via `scripts/bump-jsr-version.ts`.                                                                                                                                |
+| Provenance      | GitHub OIDC                                             | `--provenance` REQUIRES the GH repo to be public and the package to already exist on npm (OIDC cannot create never-published packages).                                                                                                                                                              |
+| Linter runtime  | oxlint 1.96.0                                           | Bundled by vite-plus 1.9.0 (and a runtime `dependencies` entry of the packages that spawn it). The bare `node_modules/.bin/oxlint` is the vite-plus IDE wrapper and hard-exits 1 — always invoke `vp lint` or call the real `oxlint@<ver>/node_modules/oxlint/bin/oxlint` from a pnpm-resolved path. |
 
 ---
 
@@ -75,7 +82,7 @@ const out = structuredClone(data) as AuditConfig;
 
 ### 🚨 Rule #3: oxlint Plugin AST — Never Manually Recurse
 
-**oxlint 1.6x runtime nodes carry a `parent` back-reference** (a cycle). Iterating with `Object.keys(node)` and recursing visits `parent` and blows the stack:
+**oxlint 1.x runtime nodes carry a `parent` back-reference** (a cycle). Iterating with `Object.keys(node)` and recursing visits `parent` and blows the stack:
 
 ```
 RangeError: Maximum call stack size exceeded
@@ -168,8 +175,8 @@ This is the **opposite** of the convention in the author's Vue/Nuxt app repos �
 - **`--provenance` requires the GH repo to be public** and the package to already exist on npm. **OIDC cannot create a never-published package** — bootstrap once with a personal npm token, then configure a Trusted Publisher on npmjs.com (GitHub Actions · `geoql/doctor` · workflow `release-please.yml` · env `npm`).
 - **Prerelease versions REQUIRE `--tag`** (e.g. `alpha`, `next`).
 - **oxlint-plugin `publishConfig` is `{ "access": "public" }` only** — no `provenance: true` locally (OIDC env supplies it).
-- **JSR**: each package has a `jsr.json` synced by `scripts/bump-jsr-version.ts` (covers all 5). Packages must be manually created + linked on jsr.io before first publish. The two CLI packages need an `imports` map (`"@geoql/doctor-core": "jsr:@geoql/doctor-core@^x"`) in `jsr.json`, plus doctor-core's static deps added as their `devDependencies` so deno's byonm resolver finds the transitive npm deps.
-- **Add postinstall-having deps to `pnpm-workspace.yaml` `allowBuilds`** (`@parcel/watcher`, `esbuild`, `unrs-resolver`) — frozen-install CI fails otherwise.
+- **JSR**: every published package except `doctor-language-server` has a `jsr.json`, synced by `scripts/bump-jsr-version.ts` (it picks up every `packages/*/jsr.json`). Packages must be manually created + linked on jsr.io before first publish. The two CLI packages need an `imports` map (`"@geoql/doctor-core": "jsr:@geoql/doctor-core@^x"`) in `jsr.json`, plus doctor-core's static deps added as their `devDependencies` so deno's byonm resolver finds the transitive npm deps.
+- **Add postinstall-having deps to `pnpm-workspace.yaml` `allowBuilds`** (currently `@parcel/watcher`, `esbuild`, `unrs-resolver`, `better-sqlite3`, `sharp`, `vue-demi`, `workerd`) — frozen-install CI fails otherwise.
 
 ### 🚨 Rule #12: SPEC.md Is the Locked Spec
 
@@ -181,6 +188,9 @@ This is the **opposite** of the convention in the author's Vue/Nuxt app repos �
 - Bump with `pnpm dlx taze major -l -w -r` (include-locked, write, recursive), then `pnpm install --no-frozen-lockfile`.
 - `vue-tsc` must remain a devDep in any library root that vite-plus-core's `loadVueLanguageTools` touches.
 - Never pin `"latest"`.
+- **`devEngines.runtime.version` stays `>=24.11.0`.** taze rewrites it to the newest Node; revert that hunk after every bump.
+- **TypeScript stays on 6.x** until `vue-tsc`/Volar and knip support the TypeScript 7.1 JS API (vuejs/language-tools#5381). Re-check on every bump.
+- **One vitest and one Vue copy.** vitest comes only from the catalog (`pnpm why vitest -r`); `scripts/single-vue-copy.test.ts` fails on a second Vue runtime copy — fix with `pnpm dedupe`.
 
 ---
 
@@ -197,15 +207,21 @@ geoql/doctor/
 │   │   └── src/rules/{ai-slop,data-fetching,hydration,server-routes}/
 │   ├── vue-doctor/                        # @geoql/vue-doctor — CLI (bin/vue-doctor.mjs)
 │   ├── nuxt-doctor/                        # @geoql/nuxt-doctor — CLI (bin/nuxt-doctor.mjs)
+│   ├── doctor-rule-core/                   # @geoql/doctor-rule-core — shared rule cores
+│   ├── eslint-plugin-vue-doctor/           # @geoql/eslint-plugin-vue-doctor
+│   ├── eslint-plugin-nuxt-doctor/          # @geoql/eslint-plugin-nuxt-doctor
+│   ├── doctor-language-server/             # @geoql/doctor-language-server — LSP (stdio)
+│   ├── vscode-doctor/                      # private VS Code extension (excluded from coverage gate)
 │   └── benchmark/                          # perf workspace (excluded from coverage gate)
-├── scripts/bump-jsr-version.ts            # sync 5 × jsr.json from package.json
+├── apps/docs/                              # docs site (Nuxt)
+├── scripts/                                # bump-jsr-version.ts, generate-schema.ts, single-vue-copy.test.ts
 ├── docs/SPEC.md                           # the single locked spec — do NOT normalize away
 ├── .github/workflows/                      # OIDC publish + CI (SSH-only writes)
 ├── .husky/{commit-msg,pre-commit}
-├── pnpm-workspace.yaml                     # packages/* + allowBuilds
+├── pnpm-workspace.yaml                     # packages/* + apps/*, catalog, overrides, allowBuilds
 ├── vite.config.ts                          # root: lint + fmt only (no pack)
-├── vitest.config.ts                        # projects: [packages/*, scripts], 100% thresholds
-├── release-please-config.json              # 5 packages, node-workspace
+├── vitest.config.ts                        # projects: [packages/*, scripts, apps/docs], 100% thresholds
+├── release-please-config.json              # 9 packages, node-workspace
 └── CLAUDE.md                               # this file
 ```
 
@@ -259,5 +275,5 @@ Signed-off-by: Vinayak Kulkarni <19776877+vinayakkulkarni@users.noreply.github.c
 
 ---
 
-**Last updated:** 2026-06-03
+**Last updated:** 2026-12-03
 **Maintainer:** @vinayakkulkarni
