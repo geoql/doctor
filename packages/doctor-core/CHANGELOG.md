@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.1](https://github.com/geoql/doctor/compare/doctor-core-v1.11.0...doctor-core-v1.11.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **core:** scan dot-prefixed file names such as `..foo.vue` ([#416](https://github.com/geoql/doctor/issues/416)) ([889de9b](https://github.com/geoql/doctor/commit/889de9b0043de0e178184a7d89d6051ff6ab6ef2))
+
 ## [1.11.0](https://github.com/geoql/doctor/compare/doctor-core-v1.10.2...doctor-core-v1.11.0) (2026-12-03)
 
 

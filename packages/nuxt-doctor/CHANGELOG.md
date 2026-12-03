@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.12.1](https://github.com/geoql/doctor/compare/nuxt-doctor-v1.12.0...nuxt-doctor-v1.12.1) (2026-12-03)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @geoql/doctor-core bumped to 1.11.1
+
 ## [1.12.0](https://github.com/geoql/doctor/compare/nuxt-doctor-v1.11.2...nuxt-doctor-v1.12.0) (2026-12-03)
 
 
