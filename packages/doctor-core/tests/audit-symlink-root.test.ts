@@ -58,3 +58,17 @@ describe('audit() through a symlinked root', () => {
     ]);
   });
 });
+
+describe('runScriptPass with a target that does not exist', () => {
+  it('passes the path to oxlint unresolved, which fails the pass', async () => {
+    const { runScriptPass } = await import('../src/oxlint/run.js');
+    const { real } = linkedProject();
+    await expect(
+      runScriptPass({
+        rootDir: real,
+        targetPath: join(real, 'missing'),
+        timeoutMs: 60_000,
+      }),
+    ).rejects.toThrow('oxlint subprocess exited with code 1');
+  });
+});
