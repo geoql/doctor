@@ -1,7 +1,7 @@
 import { chmod, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import {
   OXLINT_ISOLATED_BATCH_SIZE,
   OXLINT_SUPPRESSIONS_FILE,
@@ -235,6 +235,31 @@ describe('runOxlint', () => {
         `--ignore-pattern legacy/** -- ${o.rootDir}`,
       );
       expect(res.diagnostics[0]!.filename).toBe('a.vue');
+    });
+
+    it('warns once that the old oxlint lets the suppressions file hide findings', async () => {
+      const o = await isolatedOpts(`exit 1`, `printf '{"diagnostics":[]}'`);
+      const chunks: string[] = [];
+      const spy = vi
+        .spyOn(process.stderr, 'write')
+        .mockImplementation((chunk: string | Uint8Array): boolean => {
+          chunks.push(String(chunk));
+          return true;
+        });
+      vi.resetModules();
+      const fresh = await import('../src/oxlint/spawn.js');
+      try {
+        await fresh.runOxlint(o);
+        await fresh.runOxlint(o);
+      } finally {
+        spy.mockRestore();
+      }
+      const warnings = chunks.filter((c) =>
+        c.includes(OXLINT_SUPPRESSIONS_FILE),
+      );
+      expect(warnings).toHaveLength(1);
+      expect(warnings[0]).toContain(o.oxlintBin);
+      expect(warnings[0]).toContain('oxlint >= 1.70');
     });
   });
 });
