@@ -104,6 +104,22 @@ describe('workspace doctor config ignore.files', () => {
     expect(config.exclude.some((p) => p.startsWith('!'))).toBe(false);
   });
 
+  it('applies in an npm workspace (package.json workspaces)', async () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'doctor-npm-ws-')));
+    write(
+      join(root, 'package.json'),
+      JSON.stringify({ name: 'root', workspaces: ['packages/*'] }),
+    );
+    write(join(root, 'package-lock.json'), '{}');
+    write(
+      join(root, 'doctor.config.json'),
+      JSON.stringify({ ignore: { files: ['packages/a/old/**'] } }),
+    );
+    const pkg = join(root, 'packages', 'a');
+    write(join(pkg, 'package.json'), JSON.stringify({ name: 'a' }));
+    expect((await loadDoctorConfig(pkg)).exclude).toContain('old/**');
+  });
+
   it('is not inherited by the workspace root itself or a non-member dir', async () => {
     const { root } = workspace({ ignore: { files: ['packages/a/old/**'] } });
     expect((await loadDoctorConfig(root)).exclude).not.toContain('old/**');

@@ -58,6 +58,18 @@ describe('findMonorepoRoot', () => {
     expect(result).toEqual({ root: nested, kind: null });
   });
 
+  it('detects bun via workspaces + bun.lock or bun.lockb', async () => {
+    for (const lock of ['bun.lock', 'bun.lockb']) {
+      const root = await tmp();
+      await writeFile(
+        join(root, 'package.json'),
+        JSON.stringify({ workspaces: ['packages/*'] }),
+      );
+      await writeFile(join(root, lock), '');
+      expect(await findMonorepoRoot(root)).toEqual({ root, kind: 'bun' });
+    }
+  });
+
   it('ignores workspaces lacking a matching lockfile', async () => {
     const root = await tmp();
     await writeFile(
