@@ -33,7 +33,8 @@ export async function runOxlint(
     for (const pattern of opts.ignorePatterns ?? []) {
       args.push('--ignore-pattern', pattern);
     }
-    args.push(opts.targetPath);
+    // `--` ends option parsing: a target such as `-Dall.vue` stays a path.
+    args.push('--', opts.targetPath);
     const child = spawn(opts.oxlintBin, args, {
       cwd: opts.rootDir,
       stdio: ['ignore', 'pipe', 'pipe'],

@@ -1,4 +1,5 @@
-import { isAbsolute, relative, resolve, sep } from 'node:path';
+import { resolve, sep } from 'node:path';
+import { relativeInside as relativeOrNull } from '../path-inside.js';
 import {
   listWorkspacePackages,
   type WorkspacePackage,
@@ -12,8 +13,8 @@ export interface NestedWorkspaceExclusion {
 }
 
 function relativeInside(child: string, parent: string): string | null {
-  const rel = relative(parent, child);
-  if (rel === '' || rel.startsWith('..') || isAbsolute(rel)) return null;
+  const rel = relativeOrNull(child, parent);
+  if (rel === null || rel === '') return null;
   return rel.split(sep).join('/');
 }
 

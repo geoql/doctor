@@ -115,6 +115,14 @@ describe('stripFindings', () => {
     expect(out[0]!.file).toBe('/tmp/elsewhere/file.ts');
   });
 
+  it('relativizes a root file whose name starts with ".." (never pushes the absolute path)', () => {
+    const out = stripFindings(
+      [makeDiag({ file: '/home/runner/work/app/..foo.vue' })],
+      '/home/runner/work/app',
+    );
+    expect(out[0]!.file).toBe('..foo.vue');
+  });
+
   it('looks up the category from RULE_REGISTRY (not the ruleId prefix)', () => {
     const out = stripFindings([makeDiag({ ruleId: 'dead-code/unused-file' })]);
     expect(out[0]!.category).toBe('dead-code');
