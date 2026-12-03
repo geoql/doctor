@@ -41,7 +41,16 @@ export interface PushPayloadInput {
   findings: PushedFinding[];
 }
 
-export interface PushPayload extends PushPayloadInput {
+/** The gate as sent: fields the server would reject (400) are dropped. */
+export interface PushPayloadGate {
+  passed: boolean;
+  failOn?: PushGate['failOn'];
+  threshold?: number;
+  exitCode?: number;
+}
+
+export interface PushPayload extends Omit<PushPayloadInput, 'gate'> {
+  gate?: PushPayloadGate;
   commitSha?: string;
   branch?: string;
   prNumber?: number;
@@ -253,6 +262,26 @@ function readPullRequestEvent(): PullRequestRef {
   };
 }
 
+const FAIL_ON_VALUES: ReadonlySet<string> = new Set(['error', 'warn', 'none']);
+
+function isIntInRange(n: number, max: number): boolean {
+  return Number.isInteger(n) && n >= 0 && n <= max;
+}
+
+/**
+ * The server rejects the whole push (400) on a bad gate field: `failOn` must
+ * be error | warn | none, `threshold` an integer 0–100, `exitCode` 0–255.
+ * Drop a bad field rather than lose the run.
+ */
+function toPayloadGate(gate: PushGate): PushPayloadGate {
+  return {
+    passed: gate.passed,
+    ...(FAIL_ON_VALUES.has(gate.failOn) ? { failOn: gate.failOn } : {}),
+    ...(isIntInRange(gate.threshold, 100) ? { threshold: gate.threshold } : {}),
+    ...(isIntInRange(gate.exitCode, 255) ? { exitCode: gate.exitCode } : {}),
+  };
+}
+
 /**
  * Build the top-level POST body. CI fields (commitSha, branch, prNumber,
  * headSha) are included ONLY when the matching GITHUB_* env var or the
@@ -271,7 +300,7 @@ export function buildPushPayload(input: PushPayloadInput): PushPayload {
     payload.workspace = input.workspace;
   }
   if (input.framework !== undefined) payload.framework = input.framework;
-  if (input.gate !== undefined) payload.gate = { ...input.gate };
+  if (input.gate !== undefined) payload.gate = toPayloadGate(input.gate);
   const event = readPullRequestEvent();
   const commitSha = readOptionalEnv('GITHUB_SHA');
   const branch = readOptionalEnv('GITHUB_REF_NAME');
@@ -363,15 +392,29 @@ async function fetchOidcToken(
   }
 }
 
-/** Server codes a user fixes on the dashboard's Integrations page. */
-const INSTALL_HINT_CODES: ReadonlySet<string> = new Set([
-  'github_app_not_installed',
-  'github_installation_not_linked',
-]);
+/** One-sentence fixes for the server's `data.code` values a user can act on. */
+function errorHint(code: string, origin: string): string | undefined {
+  const integrations = `${origin}/settings/integrations`;
+  switch (code) {
+    case 'github_app_not_installed':
+    case 'github_installation_not_linked':
+      return `Install the the-doctor.report GitHub App on the repository and connect it at ${integrations}`;
+    case 'linker_lacks_repo_access':
+      return `The GitHub account that connected the app cannot read this repository; reconnect the app at ${integrations} with an account that can`;
+    case 'auto_create_limit':
+      return 'The app auto-created more than 25 projects for this installation today; try again tomorrow or create the project in the dashboard';
+    case 'project_conflict':
+      return 'A dashboard project with this slug tracks a different GitHub repository; rename or delete that project in the dashboard';
+    case 'plan_limit_private_projects':
+      return 'The plan has reached its private-project limit; upgrade the plan or make a project public';
+    default:
+      return undefined;
+  }
+}
 
 /**
- * `HTTP 403 Forbidden: <message> (<data.code>)` from an h3 error body, plus an
- * install hint when the GitHub App is missing or not connected.
+ * `HTTP 403 Forbidden: <message> (<data.code>)` from an h3 error body, plus a
+ * fix for the codes a user can act on.
  */
 function describeHttpError(
   res: Response,
@@ -386,10 +429,11 @@ function describeHttpError(
   const code =
     isRecord(data) && typeof data.code === 'string' ? data.code : undefined;
   if (code === undefined) return { error: `${head}${message}` };
-  const hint = INSTALL_HINT_CODES.has(code)
-    ? `. Install the the-doctor.report GitHub App on the repository and connect it at ${oidcAudience(url)}/settings/integrations`
-    : '';
-  return { error: `${head}${message} (${code})${hint}`, code };
+  const hint = errorHint(code, oidcAudience(url));
+  return {
+    error: `${head}${message} (${code})${hint ? `. ${hint}` : ''}`,
+    code,
+  };
 }
 
 function readCheckRunUrl(text: string): string | undefined {
