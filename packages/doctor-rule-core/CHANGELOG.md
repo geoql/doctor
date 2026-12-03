@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.5.2](https://github.com/geoql/doctor/compare/doctor-rule-core-v1.5.1...doctor-rule-core-v1.5.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** bump every dependency to its latest release ([#400](https://github.com/geoql/doctor/issues/400)) ([098673b](https://github.com/geoql/doctor/commit/098673b7bdef1adb19e6fa5cfd4f8868cdbe11f5))
+* **deps:** bump oxc-parser from 0.159.0 to 0.160.0 ([#367](https://github.com/geoql/doctor/issues/367)) ([41d7a09](https://github.com/geoql/doctor/commit/41d7a098b3a431a5547299c3332acd5498c7cb02))
+* **rules:** flag timers started after await in onMounted that nothing clears ([1cf463e](https://github.com/geoql/doctor/commit/1cf463ef55b56756db0b76a66d51ca01a3d44b2d))
+
+
+### Miscellaneous
+
+* **deps-dev:** bump @types/node from 26.6.6 to 26.6.11 ([#380](https://github.com/geoql/doctor/issues/380)) ([fad65c6](https://github.com/geoql/doctor/commit/fad65c653e7d1676e9a0e39daf4977f8b3c806fc))
+
 ## [1.5.1](https://github.com/geoql/doctor/compare/doctor-rule-core-v1.5.0...doctor-rule-core-v1.5.1) (2026-11-20)
 
 

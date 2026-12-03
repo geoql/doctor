@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.1.21](https://github.com/geoql/doctor/compare/doctor-language-server-v0.1.20...doctor-language-server-v0.1.21) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** bump vscode-languageserver from 11.0.0 to 11.0.1 ([#362](https://github.com/geoql/doctor/issues/362)) ([4d0c90e](https://github.com/geoql/doctor/commit/4d0c90ee9e68e6c999a4048349c9d4fd50ba967b))
+* **deps:** bump vscode-languageserver from 11.0.1 to 11.0.2 ([#391](https://github.com/geoql/doctor/issues/391)) ([d3c8bf9](https://github.com/geoql/doctor/commit/d3c8bf9d0c8a8b08641ead3913991e46814180f0))
+
+
+### Miscellaneous
+
+* **deps-dev:** bump @types/node from 26.6.6 to 26.6.11 ([#380](https://github.com/geoql/doctor/issues/380)) ([fad65c6](https://github.com/geoql/doctor/commit/fad65c653e7d1676e9a0e39daf4977f8b3c806fc))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @geoql/doctor-core bumped to 1.11.0
+
 ## [0.1.20](https://github.com/geoql/doctor/compare/doctor-language-server-v0.1.19...doctor-language-server-v0.1.20) (2026-11-20)
 
 
