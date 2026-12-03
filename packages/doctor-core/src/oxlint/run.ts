@@ -1,3 +1,5 @@
+import { realpathSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import type { Diagnostic, Severity } from '../types.js';
 import { toCanonicalDiagnostics } from './diagnostic.js';
 import { generateOxlintConfig } from './generate-config.js';
@@ -28,6 +30,15 @@ export interface ScriptPassResult {
   exitCode: number | null;
 }
 
+/** The real path of `path`, or `path` itself when it does not exist. */
+function realPath(path: string): string {
+  try {
+    return realpathSync(path);
+  } catch {
+    return path;
+  }
+}
+
 export async function runScriptPass(
   opts: ScriptPassOptions,
 ): Promise<ScriptPassResult> {
@@ -48,10 +59,14 @@ export async function runScriptPass(
     exclude: opts.exclude,
     capabilities: opts.capabilities,
   });
+  // oxlint resolves symlinks (e.g. macOS /var -> /private/var), so it must
+  // run from the real root or `--ignore-pattern` excludes and bulk
+  // suppressions never match. Paths come back under the caller's root.
+  const realRoot = realPath(opts.rootDir);
   try {
     const raw = await runOxlint({
-      rootDir: opts.rootDir,
-      targetPath: opts.targetPath,
+      rootDir: realRoot,
+      targetPath: realPath(opts.targetPath),
       configPath,
       oxlintBin,
       timeoutMs: opts.timeoutMs,
@@ -60,7 +75,10 @@ export async function runScriptPass(
       signal: opts.signal,
     });
     return {
-      diagnostics: toCanonicalDiagnostics(raw.diagnostics, opts.rootDir),
+      // oxlint only walks the target, so every file is under realRoot.
+      diagnostics: toCanonicalDiagnostics(raw.diagnostics, realRoot).map(
+        (d) => ({ ...d, file: join(opts.rootDir, relative(realRoot, d.file)) }),
+      ),
       stderr: raw.stderr,
       exitCode: raw.exitCode,
     };
