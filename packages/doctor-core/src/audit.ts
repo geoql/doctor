@@ -340,17 +340,19 @@ export async function audit(config: AuditConfig = {}): Promise<AuditReport> {
     if (tripping > 0) exitCode = 1;
   }
 
-  const incomplete = skippedPasses.length > 0;
-  const skippedCheckReasons: SkippedCheckReason[] | undefined = incomplete
-    ? [
-        {
-          kind: 'time-budget-exhausted',
-          deadlineMs,
-          elapsedMs,
-          skippedPasses,
-        },
-      ]
-    : undefined;
+  // A failed pass leaves the report just as partial as a skipped one.
+  const incomplete = skippedPasses.length > 0 || failedPasses.length > 0;
+  const skippedCheckReasons: SkippedCheckReason[] | undefined =
+    skippedPasses.length > 0
+      ? [
+          {
+            kind: 'time-budget-exhausted',
+            deadlineMs,
+            elapsedMs,
+            skippedPasses,
+          },
+        ]
+      : undefined;
 
   return {
     rootDir,
