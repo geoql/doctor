@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.14.0](https://github.com/geoql/doctor/compare/nuxt-doctor-v1.13.0...nuxt-doctor-v1.14.0) (2026-12-03)
+
+
+### Features
+
+* **core:** scaffold keyless push in ci install ([#424](https://github.com/geoql/doctor/issues/424)) ([f81f209](https://github.com/geoql/doctor/commit/f81f2094c1422171292dec0f6444061899f169a9))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @geoql/doctor-core bumped to 1.13.0
+
 ## [1.13.0](https://github.com/geoql/doctor/compare/nuxt-doctor-v1.12.1...nuxt-doctor-v1.13.0) (2026-12-03)
 
 
