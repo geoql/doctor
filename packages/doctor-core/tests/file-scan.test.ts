@@ -60,4 +60,26 @@ describe('listSourceFiles', () => {
     });
     expect(files).toEqual([]);
   });
+
+  it('keeps dot-prefixed file names (`..foo.vue`, `.bar.ts`) but not dot directories', async () => {
+    const root = await tmp();
+    await writeFile(join(root, '..foo.vue'), '<template><div /></template>');
+    await mkdir(join(root, 'src'));
+    await writeFile(join(root, 'src', '.bar.ts'), 'export {};');
+    await mkdir(join(root, '.nuxt'));
+    await writeFile(join(root, '.nuxt', 'gen.ts'), 'export {};');
+    await mkdir(join(root, '.hidden'));
+    await writeFile(join(root, '.hidden', '.x.ts'), 'export {};');
+
+    const files = await listSourceFiles({
+      rootDir: root,
+      include: ['**/*.vue', 'src/**/*.ts', 'lib/*.ts', '*'],
+      exclude: [],
+    });
+
+    expect(files).toEqual([
+      resolve(root, '..foo.vue'),
+      resolve(root, 'src', '.bar.ts'),
+    ]);
+  });
 });
