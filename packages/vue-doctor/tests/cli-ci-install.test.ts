@@ -88,7 +88,8 @@ describe('vue-doctor ci install', () => {
     const written = readFileSync(join(dir, WORKFLOW_REL), 'utf-8');
     expect(written).toContain('uses: geoql/doctor-action@v2');
     expect(written).toContain('framework: vue');
-    expect(written).toContain('api-key: ${{ secrets.DOCTOR_API_KEY }}');
+    expect(written).toContain('id-token: write');
+    expect(written).not.toContain('DOCTOR_API_KEY');
     expect(stdout.join('')).toContain('wrote');
   });
 
