@@ -526,7 +526,8 @@ Loaded via `c12` so it can:
 - `ignore.rules` (drop findings, rule still runs), `ignore.files` (globs excluded from the scan),
   `ignore.tags` (rules carrying the tag are off unless set explicitly in `rules`),
   `ignore.overrides: [{ files, rules? }]` (per-glob drops; no `rules` = every rule).
-- **Workspace ignores.** A scan of a pnpm workspace member (alone or via `--project`) also
+- **Workspace ignores.** A scan of a workspace member (pnpm `pnpm-workspace.yaml`, or npm / yarn / bun
+  `package.json#workspaces`; alone or via `--project`) also
   applies the workspace root config's `ignore.files`, rebased onto the member: `**/x` applies
   as is, `<member-path>/x` becomes `x`, globs for other paths and negations are dropped.
 - **Git ignores.** Untracked files that git ignores (any `.gitignore` from the repo root down,

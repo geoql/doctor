@@ -31,7 +31,7 @@ export const CAPABILITIES = [
 
 export type Capability = (typeof CAPABILITIES)[number];
 
-export type MonorepoKind = 'pnpm' | 'yarn' | 'npm' | 'turbo' | null;
+export type MonorepoKind = 'pnpm' | 'yarn' | 'npm' | 'bun' | 'turbo' | null;
 
 export interface ProjectInfo {
   readonly framework: Framework;

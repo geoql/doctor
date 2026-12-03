@@ -42,6 +42,37 @@ describe('listWorkspacePackages', () => {
     ]);
   });
 
+  it('reads package.json workspaces for npm, yarn and bun (array or object form)', async () => {
+    const cases: Array<[string, unknown]> = [
+      ['package-lock.json', ['packages/*', '!packages/skip']],
+      ['yarn.lock', { packages: ['packages/*', '!packages/skip'] }],
+      ['bun.lock', ['packages/*', '!packages/skip']],
+    ];
+    for (const [lock, workspaces] of cases) {
+      const root = await tmp();
+      await writeFile(
+        join(root, 'package.json'),
+        JSON.stringify({ name: 'root', workspaces }),
+      );
+      await writeFile(join(root, lock), '');
+      const dirA = await writePackage(root, 'packages/a', { name: 'pkg-a' });
+      await writePackage(root, 'packages/skip', { name: 'pkg-skip' });
+      expect(await listWorkspacePackages(join(root, 'packages', 'a'))).toEqual([
+        { name: 'pkg-a', dir: dirA },
+      ]);
+    }
+  });
+
+  it('returns [] when package.json workspaces is not a list', async () => {
+    const root = await tmp();
+    await writeFile(
+      join(root, 'package.json'),
+      JSON.stringify({ name: 'root', workspaces: { nohoist: ['x'] } }),
+    );
+    await writeFile(join(root, 'yarn.lock'), '');
+    expect(await listWorkspacePackages(root)).toEqual([]);
+  });
+
   it('returns [] for a non-pnpm-workspace directory', async () => {
     const root = await tmp();
     await mkdir(join(root, 'src'), { recursive: true });
