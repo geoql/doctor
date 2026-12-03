@@ -97,6 +97,14 @@ export {
   type CiScaffoldPlan,
 } from './ci/scaffold-workflow.js';
 export {
+  CURRENT_ACTION_REF,
+  CURRENT_CHECKOUT_MAJOR,
+  planCiUpgrade,
+  upgradeWorkflowSource,
+  type WorkflowChange,
+  type WorkflowUpgrade,
+} from './ci/upgrade-workflow.js';
+export {
   findMonorepoRoot,
   type MonorepoResult,
 } from './project-info/find-monorepo-root.js';

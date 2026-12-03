@@ -97,7 +97,7 @@ jobs:
           framework: ${opts.framework}${workingDirectoryInput(opts.workingDirectory)}
           preset: recommended
           fail-on: error
-          diff: 'true'
+          scope: files
           pr-comment: 'true'
           comment-mode: both
           api-key: \${{ secrets.DOCTOR_API_KEY }}

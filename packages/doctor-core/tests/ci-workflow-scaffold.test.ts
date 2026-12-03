@@ -113,7 +113,7 @@ describe('scaffoldCiWorkflow — github', () => {
     expect(prWrite.content).toContain('uses: geoql/doctor-action@v2');
     expect(prWrite.content).toContain("pr-comment: 'true'");
     expect(prWrite.content).toContain('pull_request');
-    expect(prWrite.content).toContain("diff: 'true'");
+    expect(prWrite.content).toContain('scope: files');
   });
 
   it('refuses to overwrite an existing doctor.yml without force', async () => {
