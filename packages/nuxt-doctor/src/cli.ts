@@ -29,8 +29,9 @@ import {
   mergeScopeParts,
   normalizeInitAnswers,
   planInit,
+  describePushSkip,
   pushFindings,
-  resolveApiKey,
+  resolvePushAuth,
   readSourceRevision,
   resolveScopePlan,
   scopeRequestFromFlags,
@@ -58,6 +59,8 @@ import {
   resolvePositionalScanInput,
   type AuditConfig,
   type AuditReport,
+  type PushGate,
+  type PushReportInfo,
   type BaselineSummary,
   type Diagnostic,
   type ConfigSource,
@@ -708,6 +711,7 @@ function toReporterInput(
     configHash: report.configHash,
     ...(report.baseline ? { baseline: report.baseline } : {}),
     ...(report.scope ? { scope: report.scope } : {}),
+    ...(report.push ? { push: report.push } : {}),
     includeTestFiles,
   };
 }
@@ -763,14 +767,14 @@ async function maybePushFindings(
   flags: CliFlags,
   rootDir: string,
   includeTestFiles: boolean,
-): Promise<void> {
-  if (flags.push !== true) return;
-  const apiKey = resolveApiKey(flags.apiKey);
-  if (!apiKey) {
-    process.stderr.write(
-      'nuxt-doctor: --push enabled but neither --api-key nor DOCTOR_API_KEY is set; skipping push (no findings were sent).\n',
-    );
-    return;
+  gate: PushGate,
+): Promise<PushReportInfo | undefined> {
+  if (flags.push !== true) return undefined;
+  // API key first; else a keyless GitHub Actions OIDC push (id-token: write).
+  const auth = resolvePushAuth(flags.apiKey);
+  if (auth.kind === 'none') {
+    process.stderr.write(describePushSkip('nuxt-doctor', auth.reason));
+    return undefined;
   }
   const url = flags.pushUrl;
   // --push-project is intentionally separate from --project (the #27 workspace
@@ -798,19 +802,26 @@ async function maybePushFindings(
     diagnostics: findings,
     rootDir,
     url,
-    apiKey,
+    auth,
+    framework: 'nuxt',
+    gate,
   });
-  if (result.ok) {
-    process.stderr.write(
-      `nuxt-doctor: pushed ${findings.length} finding${findings.length === 1 ? '' : 's'} to ${url} (HTTP ${result.status}).\n`,
-    );
-  } else {
+  if (!result.ok) {
     const detail =
       result.status !== undefined ? ` (HTTP ${result.status})` : '';
     process.stderr.write(
       `nuxt-doctor: --push failed${detail}: ${result.error}. Audit exit code is unchanged.\n`,
     );
+    return undefined;
   }
+  process.stderr.write(
+    `nuxt-doctor: pushed ${findings.length} finding${findings.length === 1 ? '' : 's'} to ${url} (HTTP ${result.status}).\n`,
+  );
+  if (!result.checkRunUrl) return undefined;
+  process.stderr.write(
+    `nuxt-doctor: GitHub check run: ${result.checkRunUrl}\n`,
+  );
+  return { checkRunUrl: result.checkRunUrl };
 }
 
 async function runProjectAudits(
@@ -1399,18 +1410,18 @@ export async function run(argv: string[] = process.argv): Promise<number> {
     )
     .option(
       '--push',
-      'After the audit, POST privacy-stripped findings to the SaaS. Requires --api-key or DOCTOR_API_KEY. Negatable with --no-push.',
+      'After the audit, POST privacy-stripped findings to the SaaS. Authenticates with --api-key / DOCTOR_API_KEY, else (in GitHub Actions with permissions: id-token: write) a GitHub OIDC token. Negatable with --no-push.',
     )
     .option(
       '--push-url <url>',
-      'SaaS endpoint for --push (default: https://app.the-doctor.report/api/v1/findings)',
+      'SaaS endpoint for --push (default: https://app.the-doctor.report/api/v1/findings). Its origin is the GitHub OIDC token audience.',
       {
         default: 'https://app.the-doctor.report/api/v1/findings',
       },
     )
     .option(
       '--api-key <key>',
-      'API key for the SaaS, sent as the x-api-key header by --push. Defaults to the DOCTOR_API_KEY env var (preferred: keeps the key off argv).',
+      'API key for the SaaS, sent as the x-api-key header by --push. Defaults to the DOCTOR_API_KEY env var (preferred: keeps the key off argv). Wins over a GitHub OIDC token.',
     )
     .option(
       '--push-project <slug>',
@@ -1550,6 +1561,27 @@ export async function run(argv: string[] = process.argv): Promise<number> {
             `nuxt-doctor: applied oxlint --fix; ${report.diagnostics.length} finding${report.diagnostics.length === 1 ? '' : 's'} remain (re-run to see them).\n`,
           );
         }
+        const exitCode = flags.score
+          ? report.exitCode
+          : resolveExitCode(report, {
+              failOn: gate.failOn,
+              warningExitCode,
+            });
+        // Push before writing the report so the JSON can carry the check-run
+        // URL the server returns (the action skips its own commit status then).
+        const pushInfo = await maybePushFindings(
+          pushReport,
+          flags,
+          rootDir,
+          gate.includeTestFiles,
+          {
+            passed: exitCode === 0,
+            failOn: gate.failOn,
+            threshold: report.scoreResult.threshold,
+            exitCode,
+          },
+        );
+        if (pushInfo) report = { ...report, push: pushInfo };
         if (flags.score) {
           process.stdout.write(`${report.score}\n`);
         } else {
@@ -1557,18 +1589,7 @@ export async function run(argv: string[] = process.argv): Promise<number> {
         }
         if (flags.sarifOutput)
           writeSarifReport(report, flags.sarifOutput, gate.includeTestFiles);
-        await maybePushFindings(
-          pushReport,
-          flags,
-          rootDir,
-          gate.includeTestFiles,
-        );
-        process.exitCode = flags.score
-          ? report.exitCode
-          : resolveExitCode(report, {
-              failOn: gate.failOn,
-              warningExitCode,
-            });
+        process.exitCode = exitCode;
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         process.stderr.write(`nuxt-doctor: ${msg}\n`);

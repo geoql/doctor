@@ -2,6 +2,7 @@ import { relative } from 'node:path';
 import type {
   BaselineSummary,
   FailedPass,
+  PushReportInfo,
   ReportScope,
   Severity,
   SkippedCheckReason,
@@ -76,6 +77,8 @@ export interface DoctorReport {
   configHash?: string;
   baseline?: BaselineSummary;
   scope?: ReportScope;
+  /** Present when `--push` got a GitHub check-run URL back from the server. */
+  push?: PushReportInfo;
 }
 
 export function buildDoctorReport(input: ReporterInput): DoctorReport {
@@ -155,6 +158,7 @@ export function buildDoctorReport(input: ReporterInput): DoctorReport {
     ...(input.configHash ? { configHash: input.configHash } : {}),
     ...(input.baseline ? { baseline: { ...input.baseline } } : {}),
     ...(input.scope ? { scope: { ...input.scope } } : {}),
+    ...(input.push ? { push: { ...input.push } } : {}),
   };
 }
 

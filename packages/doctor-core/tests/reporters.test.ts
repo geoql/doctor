@@ -483,6 +483,18 @@ describe('json reporter', () => {
       fixedCount: 3,
     });
   });
+
+  it('carries the --push check-run URL only when the push returned one', () => {
+    const plain = buildDoctorReport(makeInput({ diagnostics: [] }));
+    expect(plain).not.toHaveProperty('push');
+    const pushed = buildDoctorReport({
+      ...makeInput({ diagnostics: [] }),
+      push: { checkRunUrl: 'https://github.com/o/r/runs/1' },
+    });
+    expect(pushed.push).toEqual({
+      checkRunUrl: 'https://github.com/o/r/runs/1',
+    });
+  });
 });
 
 describe('agent reporter baseline line', () => {

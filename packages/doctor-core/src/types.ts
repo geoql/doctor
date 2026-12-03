@@ -147,4 +147,10 @@ export interface AuditReport {
   baseline?: BaselineSummary;
   /** Present for every scope other than `full`. */
   scope?: ReportScope;
+  /** Set by `--push` when the server posted a GitHub check run for this run. */
+  push?: PushReportInfo;
+}
+
+export interface PushReportInfo {
+  checkRunUrl: string;
 }

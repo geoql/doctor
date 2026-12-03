@@ -300,10 +300,24 @@ CI BEHAVIOR
 DASHBOARD PUSH
   --push                   after the audit, POST privacy-stripped findings to the SaaS
   --api-key <key>          SaaS API key (x-api-key header); default: DOCTOR_API_KEY env var.
-                           The flag wins when both are set. Neither set → push skipped (warn).
+                           The flag wins when both are set. Neither set → GitHub OIDC (below),
+                           else push skipped (warn).
   --push-project <slug>    dashboard project slug (default: audited dir name)
   --push-workspace <path>  monorepo sub-app label
-  --push-url <url>         findings endpoint
+  --push-url <url>         findings endpoint; its origin is the OIDC audience
+
+  Push auth order: --api-key → DOCTOR_API_KEY → GitHub Actions OIDC. OIDC applies when
+  GITHUB_ACTIONS=true and both ACTIONS_ID_TOKEN_REQUEST_URL and
+  ACTIONS_ID_TOKEN_REQUEST_TOKEN are set (the job has `permissions: id-token: write`).
+  The CLI fetches a fresh token right before each POST (GET <request-url>&audience=<origin of
+  --push-url>, `Authorization: bearer <request-token>`, token = `.value`) and sends
+  `Authorization: Bearer <jwt>`. The token is never logged. In Actions without the two
+  vars and without a key → one-line notice naming `id-token: write`, push skipped.
+  Payload (additive, optional): `framework` (vue | nuxt), `gate { passed, failOn,
+  threshold, exitCode }`, and from the pull_request event file (GITHUB_EVENT_PATH)
+  `prNumber` (GITHUB_PR_NUMBER wins) + `headSha` (pull_request.head.sha).
+  A 2xx body `{ checkRun: { url } }` → the JSON report gains `push: { checkRunUrl }`
+  (the push runs before the report is written). Push failures never change the exit code.
 
 DIAGNOSIS HELPERS
   --explain <file:line>    diagnose why a rule fired (or why a suppression didn't apply)
