@@ -302,7 +302,8 @@ DASHBOARD PUSH
   --api-key <key>          SaaS API key (x-api-key header); default: DOCTOR_API_KEY env var.
                            The flag wins when both are set. Neither set → GitHub OIDC (below),
                            else push skipped (warn).
-  --push-project <slug>    dashboard project slug (default: audited dir name)
+  --push-project <slug>    dashboard project slug (default: audited dir name; on an OIDC
+                           push: none sent, the server uses the token's repository)
   --push-workspace <path>  monorepo sub-app label
   --push-url <url>         findings endpoint; its origin is the OIDC audience
 
@@ -317,7 +318,11 @@ DASHBOARD PUSH
   threshold, exitCode }`, and from the pull_request event file (GITHUB_EVENT_PATH)
   `prNumber` (GITHUB_PR_NUMBER wins) + `headSha` (pull_request.head.sha).
   A 2xx body `{ checkRun: { url } }` → the JSON report gains `push: { checkRunUrl }`
-  (the push runs before the report is written). Push failures never change the exit code.
+  (the push runs before the report is written). An error body is h3 JSON: the notice
+  shows `message` and `data.code`; `github_app_not_installed` /
+  `github_installation_not_linked` add a link to <origin>/settings/integrations;
+  503 `github_app_not_configured` (server without a GitHub App) prints the no-key
+  notice. Push failures never change the exit code.
 
 DIAGNOSIS HELPERS
   --explain <file:line>    diagnose why a rule fired (or why a suppression didn't apply)
