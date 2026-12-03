@@ -509,6 +509,12 @@ Loaded via `c12` so it can:
 - `ignore.rules` (drop findings, rule still runs), `ignore.files` (globs excluded from the scan),
   `ignore.tags` (rules carrying the tag are off unless set explicitly in `rules`),
   `ignore.overrides: [{ files, rules? }]` (per-glob drops; no `rules` = every rule).
+- **Workspace ignores.** A scan of a pnpm workspace member (alone or via `--project`) also
+  applies the workspace root config's `ignore.files`, rebased onto the member: `**/x` applies
+  as is, `<member-path>/x` becomes `x`, globs for other paths and negations are dropped.
+- **Git ignores.** Untracked files that git ignores (any `.gitignore` from the repo root down,
+  `.git/info/exclude`, the global excludes file; checked with `git check-ignore`) are not
+  scanned, matching oxlint. Force-tracked files stay. Outside a git checkout nothing changes.
 - `surfaces.{cli,score,prComment,ciGate}` each take `include|exclude` × `Rules|Tags|Categories`;
   includes win. `cli` = listed findings, `score` = scored findings + severity counts,
   `prComment` = `--pr-comment` body, `ciGate` = `--fail-on` gate. The report keeps the
