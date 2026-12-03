@@ -389,6 +389,16 @@ FINDINGS: 5 listed · 3 scored (1 error, 2 warn, 0 info) · 2 in test files, not
 
 The JSON report carries the same totals as `counts: { listed, scored, unscoredTestFiles }` (additive, schema version stays `1`); SARIF carries them in `runs[0].properties.counts` and tags test-file results with `properties: { surface: 'test', scored }`. `--push` sends only the scored findings, so the pushed severity counts equal the pushed findings.
 
+When a pass does not finish, the agent and pretty reports say so under the counts, so a degraded run never reads as a clean one:
+
+```
+SKIPPED: lint, dead-code (time budget 30s exhausted after 31.2s; raise --max-duration)
+FAILED: dead-code pass: ENOTDIR: not a directory, mkdir '…/node_modules/.cache/doctor'
+INCOMPLETE: findings from the passes above are missing.
+```
+
+`SKIPPED` comes from `skippedCheckReasons` (`--max-duration`). `FAILED` lists passes that threw (`lint`, `dead-code`, `build-quality`, `deps`, `nuxt-project`, `cross-file`) with the first line of the error, capped at 200 characters. The JSON report carries them as additive `failedPasses: [{ pass, reason }]` (schema version stays `1`); a `--project` roll-up concatenates every project's entries. A failed pass does not set `incomplete` (only a time-budget skip does), so baselines keep working.
+
 **Why agent-first by default**: each finding is a structured block (`file:`, `code:`, `fix:`, `why:`, `docs:`). An LLM reading this can immediately produce the right edit. A human can read it too, just with less color. `--pretty` gives the colored emoji version for humans who prefer.
 
 ---
@@ -527,6 +537,12 @@ Loaded via `c12` so it can:
   `list-rules` / `explain` and their JSON.
 - `rules set <rule> <off|info|warn|error>` / `rules enable|disable <rule>` edit the config
   found by the order above (creating `doctor.config.json` when none exists).
+- Unknown rule ids in `rules`, `ignore.rules`, `ignore.overrides[].rules` and
+  `surfaces.*.{include,exclude}Rules` are config errors (exit 2). The exception is a
+  **retired** id (`RETIRED_RULE_IDS`: id → replacement id or `null`): the config loads,
+  doctor prints one stderr warning per id (`rule '<id>' was renamed to '<new>'` /
+  `rule '<id>' was retired`) and ignores the reference. `rules set` refuses a retired id.
+  Every rule id removed from or renamed in the registry gets an entry in the same commit.
 
 ---
 

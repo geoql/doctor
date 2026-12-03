@@ -723,3 +723,52 @@ describe('test-file findings in the summary (#343)', () => {
     });
   });
 });
+
+describe('skipped and failed passes in terminal reports', () => {
+  const withStatus: ReporterInput = {
+    ...makeInput(),
+    incomplete: true,
+    skippedCheckReasons: [
+      {
+        kind: 'time-budget-exhausted',
+        deadlineMs: 30_000,
+        elapsedMs: 31_240,
+        skippedPasses: ['lint', 'dead-code'],
+      },
+    ],
+    failedPasses: [{ pass: 'deps', reason: 'ENOENT: no package.json' }],
+  };
+
+  it('names skipped passes with the time-budget reason (agent)', () => {
+    const out = agentReport(withStatus);
+    expect(out).toContain(
+      'SKIPPED: lint, dead-code (time budget 30s exhausted after 31.2s; raise --max-duration)',
+    );
+    expect(out).toContain('FAILED: deps pass: ENOENT: no package.json');
+    expect(out).toContain(
+      'INCOMPLETE: findings from the passes above are missing.',
+    );
+  });
+
+  it('shows the same lines in the colored pretty report', () => {
+    const out = prettyReport(withStatus, { color: true });
+    expect(out).toContain('SKIPPED: lint, dead-code');
+    expect(out).toContain('FAILED: deps pass:');
+  });
+
+  it('prints no status lines when every pass ran', () => {
+    expect(agentReport(makeInput())).not.toMatch(
+      /SKIPPED:|FAILED:|INCOMPLETE:/,
+    );
+  });
+
+  it('adds failedPasses to the JSON report only when present', () => {
+    expect(buildDoctorReport(withStatus).failedPasses).toEqual([
+      { pass: 'deps', reason: 'ENOENT: no package.json' },
+    ]);
+    expect(buildDoctorReport(makeInput()).failedPasses).toBeUndefined();
+    expect(
+      buildDoctorReport({ ...makeInput(), failedPasses: [] }).failedPasses,
+    ).toBeUndefined();
+  });
+});

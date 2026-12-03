@@ -114,6 +114,24 @@ function findingsLine(input: ReporterInput): string {
   return parts.join(' · ');
 }
 
+function passStatusLines(input: ReporterInput): string[] {
+  const lines: string[] = [];
+  for (const reason of input.skippedCheckReasons ?? []) {
+    const deadline = (reason.deadlineMs / 1000).toFixed(0);
+    const elapsed = (reason.elapsedMs / 1000).toFixed(1);
+    lines.push(
+      `SKIPPED: ${reason.skippedPasses.join(', ')} (time budget ${deadline}s exhausted after ${elapsed}s; raise --max-duration)`,
+    );
+  }
+  for (const failure of input.failedPasses ?? []) {
+    lines.push(`FAILED: ${failure.pass} pass: ${failure.reason}`);
+  }
+  if (lines.length > 0) {
+    lines.push('INCOMPLETE: findings from the passes above are missing.');
+  }
+  return lines;
+}
+
 function nextSteps(breakdown: readonly ScoreBreakdownEntry[]): string {
   const top = breakdown.slice(0, 3);
   const lines = top.map(
@@ -155,6 +173,8 @@ export function render(
       `BASELINE: ${b.newCount} new, ${b.matchedCount} existing, ${b.fixedCount} fixed (vs ${b.file}; score covers all current findings)`,
     );
   }
+
+  segments.push(...passStatusLines(input));
 
   const sorted = sortDiagnostics(input.diagnostics, input.rootDirectory);
   sorted.forEach((diagnostic, i) => {

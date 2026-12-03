@@ -14,6 +14,7 @@ import type {
   ResolvedDoctorConfig,
 } from './types.js';
 import { validateConfig } from './validate.js';
+import { stripRetiredRuleIds } from './retired-rules.js';
 import { findMonorepoRoot } from '../project-info/find-monorepo-root.js';
 import { listWorkspacePackages } from '../project-info/list-workspace-packages.js';
 import { RULE_REGISTRY } from '../rule-registry.js';
@@ -110,9 +111,8 @@ export async function loadDoctorConfig(
     },
   });
 
-  const raw: DoctorUserConfig = result.config as DoctorUserConfig;
-
-  validateConfig(raw);
+  validateConfig(result.config);
+  const raw = stripRetiredRuleIds(result.config as DoctorUserConfig);
 
   let source: ConfigSource;
   let configFile: string | undefined;
