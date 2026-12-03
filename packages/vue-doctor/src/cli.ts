@@ -5,7 +5,7 @@ import {
   realpathSync,
   writeFileSync,
 } from 'node:fs';
-import { basename, dirname, relative, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import {
@@ -35,6 +35,7 @@ import {
   resolveScopePlan,
   scopeRequestFromFlags,
   scaffoldCiWorkflow,
+  planCiUpgrade,
   renderVerboseTrace,
   gatedFindings,
   scoreDiagnostics,
@@ -988,6 +989,46 @@ async function runInteractiveInit(defaultFormat: InitConfigFormat): Promise<{
 
 const VALID_CI_PROVIDERS = new Set(['github', 'gitlab', 'auto']);
 
+async function runCiUpgrade(
+  dir: string,
+  flags: CiInstallCliFlags,
+): Promise<void> {
+  const projectDir = resolve(dir);
+  const repoRoot = (await findGitRoot(projectDir)) ?? projectDir;
+  const upgrades = await planCiUpgrade(repoRoot);
+  if (upgrades.length === 0) {
+    process.stderr.write(
+      `vue-doctor ci upgrade: no workflow under ${join(repoRoot, '.github', 'workflows')} uses geoql/doctor-action. Run \`vue-doctor ci install\` first.\n`,
+    );
+    process.exitCode = 1;
+    return;
+  }
+  const prefix = flags.dryRun ? '[dry-run] ' : '';
+  for (const upgrade of upgrades) {
+    for (const note of upgrade.notes) {
+      process.stdout.write(`${upgrade.path}: ${note}\n`);
+    }
+    if (upgrade.changes.length === 0) {
+      process.stdout.write(
+        `vue-doctor ci upgrade: ${upgrade.path} is up to date\n`,
+      );
+      continue;
+    }
+    process.stdout.write(
+      `${prefix}vue-doctor ci upgrade: ${upgrade.path} (${upgrade.changes.length} change${upgrade.changes.length === 1 ? '' : 's'})\n`,
+    );
+    for (const change of upgrade.changes) {
+      process.stdout.write(`  line ${change.line}: ${change.reason}\n`);
+      process.stdout.write(`    - ${change.before.trim()}\n`);
+      if (change.after !== null) {
+        process.stdout.write(`    + ${change.after.trim()}\n`);
+      }
+    }
+    if (!flags.dryRun) writeFileSync(upgrade.path, upgrade.content, 'utf8');
+  }
+  process.exitCode = 0;
+}
+
 async function runCiInstall(
   dir: string,
   flags: CiInstallCliFlags,
@@ -1582,7 +1623,7 @@ export async function run(argv: string[] = process.argv): Promise<number> {
   cli
     .command(
       'ci <action> [dir]',
-      "CI integrations. Action 'install' scaffolds a workflow referencing geoql/doctor-action@v2",
+      "CI integrations. 'install' scaffolds a workflow referencing geoql/doctor-action@v2; 'upgrade' moves installed doctor workflows to the current action and inputs",
     )
     .option('--pr', 'Also scaffold a PR-review workflow')
     .option('--no-comments', 'Disable PR comments (sets pr-comment=false)')
@@ -1599,9 +1640,13 @@ export async function run(argv: string[] = process.argv): Promise<number> {
         dir: string | undefined,
         flags: CiInstallCliFlags,
       ) => {
+        if (action === 'upgrade') {
+          await runCiUpgrade(dir ?? '.', flags);
+          return;
+        }
         if (action !== 'install') {
           process.stderr.write(
-            `vue-doctor ci: unknown action '${action}' (expected: install)\n`,
+            `vue-doctor ci: unknown action '${action}' (expected: install | upgrade)\n`,
           );
           process.exitCode = 2;
           return;
