@@ -818,7 +818,9 @@ async function maybePushFindings(
     `vue-doctor: pushed ${findings.length} finding${findings.length === 1 ? '' : 's'} to ${url} (HTTP ${result.status}).\n`,
   );
   if (!result.checkRunUrl) return undefined;
-  process.stderr.write(`vue-doctor: GitHub check run: ${result.checkRunUrl}\n`);
+  process.stderr.write(
+    `vue-doctor: GitHub check run queued: ${result.checkRunUrl}\n`,
+  );
   return { checkRunUrl: result.checkRunUrl };
 }
 

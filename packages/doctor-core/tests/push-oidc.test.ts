@@ -308,6 +308,34 @@ describe('buildPushPayload — GitHub event, framework, gate', () => {
     expect('framework' in bare).toBe(false);
     expect('gate' in bare).toBe(false);
   });
+
+  it('drops gate fields the server would reject with a 400, so the push still lands', () => {
+    const gate = buildPushPayload({
+      ...input,
+      gate: {
+        passed: true,
+        failOn: 'warning' as 'warn',
+        threshold: 50.5,
+        exitCode: 300,
+      },
+    }).gate;
+    expect(gate).toEqual({ passed: true });
+    const edges = buildPushPayload({
+      ...input,
+      gate: { passed: false, failOn: 'none', threshold: 100, exitCode: 255 },
+    }).gate;
+    expect(edges).toEqual({
+      passed: false,
+      failOn: 'none',
+      threshold: 100,
+      exitCode: 255,
+    });
+    const low = buildPushPayload({
+      ...input,
+      gate: { passed: true, failOn: 'warn', threshold: -1, exitCode: -1 },
+    }).gate;
+    expect(low).toEqual({ passed: true, failOn: 'warn' });
+  });
 });
 
 describe('pushFindings — GitHub OIDC (local HTTP server)', () => {
@@ -529,6 +557,7 @@ describe('pushFindings — GitHub OIDC (local HTTP server)', () => {
   it('reads data.code for every server error, and hints only for an unlinked or missing app', async () => {
     const cases: Array<[number, string, boolean]> = [
       [403, 'github_installation_not_linked', true],
+      [403, 'linker_lacks_repo_access', true],
       [401, 'oidc_audience_mismatch', false],
       [403, 'project_mismatch', false],
     ];
@@ -546,6 +575,37 @@ describe('pushFindings — GitHub OIDC (local HTTP server)', () => {
         expect(result.ok ? undefined : result.code).toBe(code);
         expect(result.error).toContain(`: nope (${code})`);
         expect(result.error?.includes('/settings/integrations')).toBe(hint);
+      } finally {
+        await close(server);
+      }
+    }
+  });
+
+  it('adds an actionable hint for each review-era error code', async () => {
+    const cases: Array<[number, string, RegExp]> = [
+      [
+        403,
+        'linker_lacks_repo_access',
+        /GitHub account that connected the app cannot read this repository/,
+      ],
+      [403, 'auto_create_limit', /more than 25 projects .* today/],
+      [409, 'project_conflict', /tracks a different GitHub repository/],
+      [403, 'plan_limit_private_projects', /private-project limit/],
+    ];
+    for (const [status, code, hint] of cases) {
+      const { server, origin } = await startServer({
+        '/api/v1/findings': (_req, res) =>
+          json(res, status, { message: 'denied', data: { code } }),
+      });
+      try {
+        const result = await pushFindings({
+          ...baseOpts,
+          url: `${origin}/api/v1/findings`,
+          apiKey: 'doc_x',
+        });
+        expect(result.status).toBe(status);
+        expect(result.error).toContain(`: denied (${code}). `);
+        expect(result.error).toMatch(hint);
       } finally {
         await close(server);
       }

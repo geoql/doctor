@@ -317,12 +317,19 @@ DASHBOARD PUSH
   Payload (additive, optional): `framework` (vue | nuxt), `gate { passed, failOn,
   threshold, exitCode }`, and from the pull_request event file (GITHUB_EVENT_PATH)
   `prNumber` (GITHUB_PR_NUMBER wins) + `headSha` (pull_request.head.sha).
-  A 2xx body `{ checkRun: { url } }` → the JSON report gains `push: { checkRunUrl }`
+  `gate` fields the server rejects are dropped before the POST: `failOn` must be
+  error | warn | none, `threshold` an integer 0–100, `exitCode` an integer 0–255.
+  On an OIDC pull_request push the server takes `branch` (token head_ref) and
+  `prNumber` (refs/pull/N/merge) from the token and ignores the body values.
+  Check runs exist for OIDC pushes only. A 2xx body `{ checkRun: { url } }` means the
+  check run is QUEUED (on pull_request the server still skips it when the PR head is
+  no longer `headSha`) → stderr "check run queued" + JSON report `push: { checkRunUrl }`
   (the push runs before the report is written). An error body is h3 JSON: the notice
-  shows `message` and `data.code`; `github_app_not_installed` /
-  `github_installation_not_linked` add a link to <origin>/settings/integrations;
-  503 `github_app_not_configured` (server without a GitHub App) prints the no-key
-  notice. Push failures never change the exit code.
+  shows `message` and `data.code`, plus a fix for `github_app_not_installed`,
+  `github_installation_not_linked`, `linker_lacks_repo_access` (link to
+  <origin>/settings/integrations), `auto_create_limit`, `project_conflict` (409) and
+  `plan_limit_private_projects`. 503 `github_app_not_configured` (server without a
+  GitHub App) prints the no-key notice. Push failures never change the exit code.
 
 DIAGNOSIS HELPERS
   --explain <file:line>    diagnose why a rule fired (or why a suppression didn't apply)

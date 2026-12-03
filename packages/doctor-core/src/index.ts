@@ -221,6 +221,7 @@ export {
   type PushAuth,
   type PushCredential,
   type PushGate,
+  type PushPayloadGate,
   type PushSkipReason,
   type PushOptions,
   type PushPayload,

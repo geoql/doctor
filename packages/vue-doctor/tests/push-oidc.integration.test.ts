@@ -179,7 +179,7 @@ describe('vue-doctor --push with GitHub Actions OIDC (real CLI + local HTTP serv
       expect(report.push).toEqual({ checkRunUrl: CHECK_RUN_URL });
 
       const text = stderr.join('');
-      expect(text).toContain(CHECK_RUN_URL);
+      expect(text).toContain(`check run queued: ${CHECK_RUN_URL}`);
       expect(text).not.toContain(JWT);
       expect(text).not.toContain(RUNTIME_TOKEN);
     } finally {

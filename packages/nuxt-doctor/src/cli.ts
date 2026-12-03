@@ -819,7 +819,7 @@ async function maybePushFindings(
   );
   if (!result.checkRunUrl) return undefined;
   process.stderr.write(
-    `nuxt-doctor: GitHub check run: ${result.checkRunUrl}\n`,
+    `nuxt-doctor: GitHub check run queued: ${result.checkRunUrl}\n`,
   );
   return { checkRunUrl: result.checkRunUrl };
 }
