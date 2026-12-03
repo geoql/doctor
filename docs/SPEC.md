@@ -320,6 +320,8 @@ META
 SUBCOMMANDS
   init                     scaffold doctor.config.ts + populate package.json#doctor
   list-rules [--preset]    print all rules + severities + categories
+  rules [action]           list rules (--configured = effective levels), or edit the config:
+                           set | enable | disable | category | ignore-tag | unignore-tag | explain
   explain <rule-id>        show full rule docs in terminal
   inspect [dir]            print detected project capabilities (framework, version, modules)
   install [dir]            scaffold the agent SKILL.md; --agent-hooks also writes Claude Code
@@ -519,8 +521,13 @@ Loaded via `c12` so it can:
 - Every registered rule carries `tags` (`vue`, `nuxt`, `design`, `ai-slop`, `security-scan`,
   `test-noise`, `performance`, `hydration`, `dead-code`, `migration-hint`), shown by
   `list-rules` / `explain` and their JSON.
-- `rules set <rule> <off|info|warn|error>` / `rules enable|disable <rule>` edit the config
+- `rules set <rule> <off|info|warn|error>` / `rules enable|disable <rule>` /
+  `rules category <category> <off|info|warn|error>` (writes every rule of the category into
+  `rules`) / `rules ignore-tag|unignore-tag <tag>` (edits `ignore.tags`) edit the config
   found by the order above (creating `doctor.config.json` when none exists).
+- `rules list --configured` prints each matched rule at its effective level (preset → `rules`
+  → `ignore.tags`) and the preset level when they differ; `--json` adds
+  `configured: { level, presetLevel, changed }` per rule plus `preset` and `configFile`.
 - Unknown rule ids in `rules`, `ignore.rules`, `ignore.overrides[].rules` and
   `surfaces.*.{include,exclude}Rules` are config errors (exit 2). The exception is a
   **retired** id (`RETIRED_RULE_IDS`: id → replacement id or `null`): the config loads,
