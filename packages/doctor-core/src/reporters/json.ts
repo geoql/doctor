@@ -1,6 +1,7 @@
 import { relative } from 'node:path';
 import type {
   BaselineSummary,
+  FailedPass,
   ReportScope,
   Severity,
   SkippedCheckReason,
@@ -69,6 +70,8 @@ export interface DoctorReport {
   timing: { elapsedMs: number; analyzedFileCount: number };
   incomplete?: boolean;
   skippedCheckReasons?: SkippedCheckReason[];
+  /** Passes that threw; their findings are missing (additive). */
+  failedPasses?: FailedPass[];
   sourceRevision?: string;
   configHash?: string;
   baseline?: BaselineSummary;
@@ -144,6 +147,9 @@ export function buildDoctorReport(input: ReporterInput): DoctorReport {
             skippedPasses: [...r.skippedPasses],
           })),
         }
+      : {}),
+    ...(input.failedPasses && input.failedPasses.length > 0
+      ? { failedPasses: input.failedPasses.map((f) => ({ ...f })) }
       : {}),
     ...(input.sourceRevision ? { sourceRevision: input.sourceRevision } : {}),
     ...(input.configHash ? { configHash: input.configHash } : {}),

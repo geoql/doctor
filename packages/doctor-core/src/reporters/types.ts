@@ -3,6 +3,7 @@ import type {
   BaselineSummary,
   Diagnostic,
   ReportScope,
+  FailedPass,
   SkippedCheckReason,
 } from '../types.js';
 import type { Framework } from '../types/project-info.js';
@@ -27,6 +28,7 @@ export interface ReporterInput {
   readonly projectInfo: ProjectInfoLite;
   readonly incomplete?: boolean;
   readonly skippedCheckReasons?: readonly SkippedCheckReason[];
+  readonly failedPasses?: readonly FailedPass[];
   readonly sourceRevision?: string;
   readonly configHash?: string;
   readonly baseline?: BaselineSummary;

@@ -90,6 +90,15 @@ export interface SkippedCheckReason {
   skippedPasses: readonly string[];
 }
 
+/**
+ * An analysis pass that started but threw, so its findings are missing.
+ * `reason` is the first line of the error message.
+ */
+export interface FailedPass {
+  pass: string;
+  reason: string;
+}
+
 export interface AuditTimings {
   template: number;
   sfc: number;
@@ -114,6 +123,8 @@ export interface AuditReport {
   ruleCounts: Record<string, number>;
   incomplete: boolean;
   skippedCheckReasons?: readonly SkippedCheckReason[];
+  /** Passes that threw; their findings are missing from the report. */
+  failedPasses?: readonly FailedPass[];
   /**
    * Severity counts the `--fail-on` gate saw, when config `surfaces.ciGate`
    * made them differ from the scored counts. Absent otherwise.
