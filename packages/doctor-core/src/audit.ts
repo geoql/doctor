@@ -10,6 +10,7 @@ import { attachFingerprints } from './baseline/fingerprint.js';
 import { attachCodeSnippets } from './code-snippet.js';
 import { detectProject } from './detect-project.js';
 import { listSourceFiles } from './file-scan.js';
+import { dropGitIgnored } from './project-info/git-ignored.js';
 import { mergeDiagnostics } from './merge-diagnostics.js';
 import { runScriptPass } from './oxlint/run.js';
 import type { ProjectInfoLite } from './reporters/types.js';
@@ -70,7 +71,12 @@ export async function audit(config: AuditConfig = {}): Promise<AuditReport> {
   // (base-vs-head comparisons, long-lived hosts) must re-read edited files.
   clearSfcCache();
   clearSfcDescriptorCache();
-  const files = await listSourceFiles({ rootDir, include, exclude });
+  // Untracked files a .gitignore (in this package or any ancestor up to the
+  // repo root) excludes are generated output; oxlint already skips them.
+  const files = dropGitIgnored(
+    rootDir,
+    await listSourceFiles({ rootDir, include, exclude }),
+  );
 
   const overallStart = performance.now();
   const maxDurationMs = config.maxDurationMs;
