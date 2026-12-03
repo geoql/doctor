@@ -65,6 +65,20 @@ export async function runOxlint(
   return runIsolatedFromSuppressions(opts, args);
 }
 
+let warnedOldOxlint = false;
+
+/**
+ * doctor-core depends on oxlint >= 1.70, but a project's own older oxlint
+ * (resolved first) has no `--debug files`, so the isolation cannot run.
+ */
+function warnOldOxlintOnce(oxlintBin: string): void {
+  if (warnedOldOxlint) return;
+  warnedOldOxlint = true;
+  process.stderr.write(
+    `doctor: ${oxlintBin} is older than 1.70 (no \`--debug files\`), so the project ${OXLINT_SUPPRESSIONS_FILE} can hide doctor findings. Upgrade the project's oxlint to oxlint >= 1.70.\n`,
+  );
+}
+
 /**
  * oxlint loads a project's bulk suppressions from its cwd and has no opt-out,
  * so a project `oxlint-suppressions.json` would silently drop doctor findings.
@@ -90,7 +104,10 @@ async function runIsolatedFromSuppressions(
     ],
     opts.rootDir,
   );
-  if (listing.exitCode !== 0) return lint(opts, plainArgs, opts.rootDir);
+  if (listing.exitCode !== 0) {
+    warnOldOxlintOnce(opts.oxlintBin);
+    return lint(opts, plainArgs, opts.rootDir);
+  }
   const files = listing.stdout
     .split(/\r?\n/)
     .filter((line) => line.trim() !== '')

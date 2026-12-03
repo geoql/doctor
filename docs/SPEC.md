@@ -272,7 +272,8 @@ SCOPING (how much of a change set to report)
 SUPPRESSIONS
   --respect-inline-disables    honor inline `// oxlint-disable*` / `// doctor-disable*` (default)
   --no-respect-inline-disables AUDIT MODE — neutralize suppressions before scanning
-  (a project oxlint-suppressions.json never applies: oxlint runs from an isolated cwd)
+  (a project oxlint-suppressions.json never applies: oxlint runs from an isolated cwd;
+  a project-resolved oxlint < 1.70 cannot isolate, and doctor warns once on stderr)
 
 OUTPUT FORMAT
   --format <fmt>           agent (default) | pretty | json | sarif | markdown
