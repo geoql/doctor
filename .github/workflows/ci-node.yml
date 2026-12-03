@@ -40,6 +40,15 @@ jobs:
       - name: Build
         run: pnpm run build
 
+      - name: Cache VS Code for the extension e2e test
+        uses: actions/cache@v6
+        with:
+          path: packages/vscode-doctor/.vscode-test
+          key: vscode-test-${{ runner.os }}-${{ hashFiles('packages/vscode-doctor/package.json') }}
+
+      - name: VS Code extension e2e
+        run: xvfb-run -a pnpm --filter vscode-doctor test:e2e
+
       - name: Typecheck packages
         run: pnpm run typecheck
 

@@ -1,0 +1,23 @@
+{
+  "name": "vue-language-stub",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Registers the `vue` language id so the e2e host can activate vscode-doctor without the Vue extension.",
+  "publisher": "test",
+  "contributes": {
+    "languages": [
+      {
+        "id": "vue",
+        "aliases": [
+          "Vue"
+        ],
+        "extensions": [
+          ".vue"
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "vscode": "^1.146.0"
+  }
+}

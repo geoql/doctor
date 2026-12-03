@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { stripJsonComments } from '../build-quality/strip-json-comments.js';
 import { pathExists } from '../project-info/path-exists.js';
 import { RULE_REGISTRY } from '../rule-registry.js';
+import { isRetiredRuleId, retiredRuleMessage } from './retired-rules.js';
 import type { Severity } from '../types.js';
 
 export type RuleLevel = Severity | 'off';
@@ -109,6 +110,9 @@ export async function setRuleLevel(
   options: SetRuleLevelOptions,
 ): Promise<SetRuleLevelResult> {
   const { dir, ruleId } = options;
+  if (isRetiredRuleId(ruleId)) {
+    throw new Error(`${retiredRuleMessage(ruleId)}; it cannot be set.`);
+  }
   if (defaultRuleLevel(ruleId) === null) {
     throw new Error(
       `unknown rule '${ruleId}'. Run \`list-rules\` to see registered rules.`,
