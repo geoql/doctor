@@ -296,4 +296,5 @@ export type {
   DiagnosticSource,
   Severity,
   SkippedCheckReason,
+  FailedPass,
 } from './types.js';

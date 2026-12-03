@@ -26,6 +26,7 @@ import type {
   AuditReport,
   Diagnostic,
   AuditTimings,
+  FailedPass,
   SkippedCheckReason,
 } from './types.js';
 
@@ -78,6 +79,10 @@ export async function audit(config: AuditConfig = {}): Promise<AuditReport> {
     maxDurationMs !== undefined &&
     performance.now() - overallStart >= maxDurationMs;
   const skippedPasses: string[] = [];
+  const failedPasses: FailedPass[] = [];
+  const recordFailure = (pass: string, err: unknown): void => {
+    failedPasses.push({ pass, reason: failureReason(err) });
+  };
   const deadlineController = new AbortController();
   let deadlineTimer: NodeJS.Timeout | undefined;
   if (maxDurationMs !== undefined) {
@@ -144,6 +149,7 @@ export async function audit(config: AuditConfig = {}): Promise<AuditReport> {
           oxlintStderr = 'aborted: time-budget exhausted';
         } else {
           oxlintStderr = err instanceof Error ? err.message : String(err);
+          recordFailure('lint', err);
           if (process.env.DOCTOR_DEBUG) {
             process.stderr.write(
               `[doctor-core] script pass failed: ${oxlintStderr}\n`,
@@ -180,9 +186,9 @@ export async function audit(config: AuditConfig = {}): Promise<AuditReport> {
         (d) => config.rules?.[d.ruleId] !== 'off',
       );
     } catch (err) {
-      // knip failed — diagnostics remain empty for this pass. Surface it under
-      // DOCTOR_DEBUG (matching the script pass) so a degraded dead-code run is
-      // never silently disguised as a clean pass.
+      // knip failed — diagnostics remain empty for this pass. The report names
+      // the failure so a degraded run is never disguised as a clean pass.
+      recordFailure('dead-code', err);
       if (process.env.DOCTOR_DEBUG) {
         process.stderr.write(
           `[doctor-core] dead-code pass failed: ${String(err)}\n`,
@@ -207,8 +213,9 @@ export async function audit(config: AuditConfig = {}): Promise<AuditReport> {
           const override = config.rules?.[d.ruleId];
           return override ? { ...d, severity: override } : d;
         });
-    } catch {
+    } catch (err) {
       // build-quality pass failed — diagnostics remain empty for this pass
+      recordFailure('build-quality', err);
     }
 
     try {
@@ -219,8 +226,9 @@ export async function audit(config: AuditConfig = {}): Promise<AuditReport> {
           const override = config.rules?.[d.ruleId];
           return override ? { ...d, severity: override } : d;
         });
-    } catch {
+    } catch (err) {
       // deps pass failed — diagnostics remain empty for this pass
+      recordFailure('deps', err);
     }
 
     if (project.framework === 'nuxt') {
@@ -232,8 +240,9 @@ export async function audit(config: AuditConfig = {}): Promise<AuditReport> {
             const override = config.rules?.[d.ruleId];
             return override ? { ...d, severity: override } : d;
           });
-      } catch {
+      } catch (err) {
         // nuxt-project pass failed — diagnostics remain empty for this pass
+        recordFailure('nuxt-project', err);
       }
 
       try {
@@ -244,8 +253,9 @@ export async function audit(config: AuditConfig = {}): Promise<AuditReport> {
             const override = config.rules?.[d.ruleId];
             return override ? { ...d, severity: override } : d;
           });
-      } catch {
+      } catch (err) {
         // cross-file pass failed — diagnostics remain empty for this pass
+        recordFailure('cross-file', err);
       }
     }
   }
@@ -352,5 +362,16 @@ export async function audit(config: AuditConfig = {}): Promise<AuditReport> {
     ruleCounts,
     incomplete,
     ...(skippedCheckReasons ? { skippedCheckReasons } : {}),
+    ...(failedPasses.length > 0 ? { failedPasses } : {}),
   };
+}
+
+const FAILURE_REASON_MAX = 200;
+
+function failureReason(err: unknown): string {
+  const text = err instanceof Error ? err.message : String(err);
+  const line = text.trim().split('\n')[0]!.trim();
+  return line.length > FAILURE_REASON_MAX
+    ? `${line.slice(0, FAILURE_REASON_MAX - 1)}…`
+    : line;
 }

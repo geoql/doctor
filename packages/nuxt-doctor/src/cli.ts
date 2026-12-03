@@ -671,6 +671,7 @@ function aggregateReports(
   const skippedCheckReasons = reports.flatMap(
     (r) => r.skippedCheckReasons ?? [],
   );
+  const failedPasses = reports.flatMap((r) => r.failedPasses ?? []);
   return {
     rootDir: rootDirectory,
     filesScanned,
@@ -687,6 +688,7 @@ function aggregateReports(
     ruleCounts,
     incomplete: reports.some((r) => r.incomplete),
     ...(skippedCheckReasons.length > 0 ? { skippedCheckReasons } : {}),
+    ...(failedPasses.length > 0 ? { failedPasses } : {}),
     configHash: combineConfigHashes(reports.map((r) => r.configHash!)),
     scope: first.scope,
     scoredDiagnostics,
@@ -712,6 +714,7 @@ function toReporterInput(
     ...(report.skippedCheckReasons
       ? { skippedCheckReasons: report.skippedCheckReasons }
       : {}),
+    ...(report.failedPasses ? { failedPasses: report.failedPasses } : {}),
     ...(report.sourceRevision ? { sourceRevision: report.sourceRevision } : {}),
     configHash: report.configHash,
     ...(report.baseline ? { baseline: report.baseline } : {}),
