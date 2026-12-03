@@ -521,6 +521,12 @@ Loaded via `c12` so it can:
   `list-rules` / `explain` and their JSON.
 - `rules set <rule> <off|info|warn|error>` / `rules enable|disable <rule>` edit the config
   found by the order above (creating `doctor.config.json` when none exists).
+- Unknown rule ids in `rules`, `ignore.rules`, `ignore.overrides[].rules` and
+  `surfaces.*.{include,exclude}Rules` are config errors (exit 2). The exception is a
+  **retired** id (`RETIRED_RULE_IDS`: id → replacement id or `null`): the config loads,
+  doctor prints one stderr warning per id (`rule '<id>' was renamed to '<new>'` /
+  `rule '<id>' was retired`) and ignores the reference. `rules set` refuses a retired id.
+  Every rule id removed from or renamed in the registry gets an entry in the same commit.
 
 ---
 

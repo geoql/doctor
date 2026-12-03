@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { RULE_REGISTRY, RULE_TAGS } from '../rule-registry.js';
+import { RETIRED_RULE_IDS } from './retired-rules-map.js';
 
 /**
  * A rule severity level as accepted in user config. `off` disables a rule
@@ -114,11 +115,12 @@ const BaseUserConfigSchema = z
  * The single source of truth for doctor config validation. Wraps the base
  * object in a `superRefine` that rejects any unknown rule id with a
  * `rules.<id>` path, so a typo'd rule surfaces as an `InvalidConfigError`
- * rather than silently doing nothing.
+ * rather than silently doing nothing. Retired ids (RETIRED_RULE_IDS) pass:
+ * the loader warns about them and drops them.
  */
 export const DoctorUserConfigSchema = BaseUserConfigSchema.superRefine(
   (value, ctx) => {
-    const known = new Set(ruleIds);
+    const known = new Set([...ruleIds, ...Object.keys(RETIRED_RULE_IDS)]);
     const check = (
       ids: readonly string[] | undefined,
       path: (string | number)[],
