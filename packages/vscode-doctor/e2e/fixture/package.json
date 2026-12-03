@@ -1,0 +1,7 @@
+{
+  "name": "vscode-doctor-e2e-fixture",
+  "private": true,
+  "dependencies": {
+    "vue": "^3.5.0"
+  }
+}

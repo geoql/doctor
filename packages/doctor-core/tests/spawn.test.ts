@@ -1,8 +1,12 @@
 import { chmod, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
-import { runOxlint } from '../src/oxlint/spawn.js';
+import {
+  OXLINT_ISOLATED_BATCH_SIZE,
+  OXLINT_SUPPRESSIONS_FILE,
+  runOxlint,
+} from '../src/oxlint/spawn.js';
 import type { OxlintRunOptions } from '../src/oxlint/types.js';
 
 async function tmp(): Promise<string> {
@@ -144,5 +148,93 @@ describe('runOxlint', () => {
     );
     const res = await runOxlint(opts(bin, { targetPath: '-Dall.vue' }));
     expect(res.diagnostics[0]?.message).toMatch(/ -- -Dall\.vue$/);
+  });
+
+  describe('with a project oxlint-suppressions.json', () => {
+    async function suppressedRoot(): Promise<string> {
+      const root = await tmp();
+      await writeFile(join(root, OXLINT_SUPPRESSIONS_FILE), '{}');
+      return root;
+    }
+
+    async function isolatedOpts(
+      listing: string,
+      lintBody: string,
+    ): Promise<OxlintRunOptions> {
+      const rootDir = await suppressedRoot();
+      const configDir = await tmp();
+      const bin = await fakeBin(
+        `case "$*" in *"--debug files"*) ${listing} ;; *) ${lintBody} ;; esac`,
+      );
+      return opts(bin, {
+        rootDir,
+        targetPath: rootDir,
+        configPath: join(configDir, '.oxlintrc.json'),
+        ignorePatterns: ['legacy/**'],
+      });
+    }
+
+    it('lints the selected files by absolute path from the config dir', async () => {
+      const o = await isolatedOpts(
+        `printf 'a.vue\\nsub/b.ts\\n'`,
+        `printf '{"diagnostics":[{"filename":"%s","message":"%s","severity":"error"}]}' "$(pwd -P)/x.vue" "$*"`,
+      );
+      const res = await runOxlint(o);
+      expect(res.diagnostics).toHaveLength(1);
+      const message = res.diagnostics[0]!.message;
+      expect(message).toContain('--no-ignore --');
+      expect(message).toContain(join(o.rootDir, 'a.vue'));
+      expect(message).toContain(join(o.rootDir, 'sub', 'b.ts'));
+      expect(message).not.toContain('--ignore-pattern');
+      expect(res.diagnostics[0]!.filename.endsWith('/x.vue')).toBe(true);
+      expect(res.exitCode).toBe(0);
+    });
+
+    it('resolves relative filenames against the isolated cwd', async () => {
+      const o = await isolatedOpts(
+        `printf 'a.vue\\n'`,
+        `printf '{"diagnostics":[{"filename":"rel.vue","message":"m","severity":"error"}]}'; exit 1`,
+      );
+      const res = await runOxlint(o);
+      expect(res.diagnostics[0]!.filename).toBe(
+        join(dirname(o.configPath), 'rel.vue'),
+      );
+      expect(res.exitCode).toBe(1);
+    });
+
+    it('splits large selections into batches', async () => {
+      const listing = Array.from(
+        { length: OXLINT_ISOLATED_BATCH_SIZE + 1 },
+        (_, i) => `f${i}.ts`,
+      ).join('\\n');
+      const o = await isolatedOpts(
+        `printf '${listing}\\n'`,
+        `printf '{"diagnostics":[{"filename":"/x.ts","message":"%s","severity":"error"}]}' "$#"; printf 'warn;' >&2`,
+      );
+      const res = await runOxlint(o);
+      expect(res.diagnostics).toHaveLength(2);
+      expect(res.stderr).toBe('warn;warn;');
+    });
+
+    it('runs nothing when no file is selected', async () => {
+      const o = await isolatedOpts(`printf ''`, `exit 3`);
+      expect(await runOxlint(o)).toEqual({
+        diagnostics: [],
+        stderr: '',
+        exitCode: 0,
+      });
+    });
+
+    it('falls back to the plain run when oxlint lacks --debug files', async () => {
+      const o = await isolatedOpts(
+        `echo "not a known debug option" >&2; exit 1`,
+        `printf '{"diagnostics":[{"filename":"a.vue","message":"%s","severity":"error"}]}' "$*"`,
+      );
+      const res = await runOxlint(o);
+      expect(res.diagnostics[0]!.message).toContain(
+        `--ignore-pattern legacy/** -- ${o.rootDir}`,
+      );
+      expect(res.diagnostics[0]!.filename).toBe('a.vue');
+    });
   });
 });
