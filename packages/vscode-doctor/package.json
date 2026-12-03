@@ -36,7 +36,7 @@
   },
   "dependencies": {
     "@geoql/doctor-language-server": "workspace:^",
-    "vscode-languageclient": "^11.0.1"
+    "vscode-languageclient": "^12.0.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

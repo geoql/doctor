@@ -54,7 +54,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
-    "oxc-parser": "^0.160.0",
+    "oxc-parser": "^0.161.0",
     "typescript": "^6.0.3"
   },
   "peerDependencies": {
