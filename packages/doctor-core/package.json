@@ -72,7 +72,7 @@
     "@types/node": "^26.6.11",
     "@types/semver": "^7.8.0",
     "@vue/compiler-core": "^3.5.46",
-    "knip": "^6.50.0",
+    "knip": "^6.51.1",
     "typescript": "^6.0.3"
   },
   "peerDependencies": {
