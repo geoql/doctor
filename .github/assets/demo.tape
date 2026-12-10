@@ -3,14 +3,19 @@
 # Records the published CLI auditing a real, public Vue 3 project
 # (antfu/vitesse) so the clip shows genuine findings and their fix hints.
 #
-# Re-record:
-#   bash .github/assets/demo-setup.sh   # one-time: clone + install the demo project
-#   vhs .github/assets/demo.tape        # writes demo.gif + demo.webm next to this file
+# Re-record from the repo root:
+#   bash .github/assets/demo-setup.sh   # one-time: clone, install, add the CLI
+#   vhs .github/assets/demo.tape        # raw take, written into .github/assets
+#   bash .github/assets/demo-render.sh  # trims the scan wait and encodes the shipped files
 #
-# Requires: vhs (brew install vhs).
+# The raw take keeps a long hold on the finished report so that a slow or busy
+# machine still captures it; demo-render.sh fast-forwards the scan wait and
+# gives the result a readable 5 s hold, so the shipped clip is ~8.5 s either way.
+#
+# Requires: vhs (brew install vhs) and ffmpeg.
 
-Output demo.gif
-Output demo.webm
+Output .github/assets/demo.gif
+Output .github/assets/demo.webm
 
 Set Shell "zsh"
 Set FontFamily "JetBrains Mono,Menlo,monospace"
@@ -18,7 +23,7 @@ Set FontSize 16
 Set Width 1200
 Set Height 800
 Set Padding 20
-Set Framerate 8
+Set Framerate 12
 Set TypingSpeed 32ms
 Set BorderRadius 10
 Set WindowBar Rings
@@ -45,18 +50,20 @@ Set Theme {
   "brightWhite": "#FAFAF9"
 }
 
-# Prep: warm the checkout and give the prompt the demo project's name, so the
-# clip says which public repo is being audited without a visible `cd`.
+# Prep: step into the prepared checkout and give the prompt the demo project's
+# name, so the clip says which public repo is being audited without a visible
+# `cd`. Run demo-setup.sh first (see the header).
 Hide
-Type "bash .github/assets/demo-setup.sh >/dev/null 2>&1; cd ${DOCTOR_DEMO_DIR:-/tmp/doctor-demo/vitesse}; export npm_config_loglevel=error; export PS1='%F{203}vitesse%f %F{240}~%f %F{203}❯%f '; clear"
+Type "cd ${DOCTOR_DEMO_DIR:-/tmp/doctor-demo/vitesse}; export npm_config_loglevel=error; export PS1='%F{203}vitesse%f %F{240}~%f %F{203}❯%f '; clear"
 Enter
-Sleep 2s
+Sleep 1s
 Show
 
 Sleep 400ms
-Type "npx -y @geoql/vue-doctor@latest --format pretty --no-ci"
+Type "npx @geoql/vue-doctor --format pretty --no-ci"
 Sleep 300ms
 Enter
 
-# The audit itself takes ~4 s; hold the finished report long enough to read.
-Sleep 11s
+# Long hold: the audit takes a few seconds on an idle machine and much longer
+# on a busy one. demo-render.sh keeps only the tail, so extra time is free.
+Sleep 45s
