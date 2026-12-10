@@ -1,10 +1,12 @@
 export {
   encodeAnnotation,
   encodeAnnotations,
+  shouldEmitAnnotations,
   type AnnotationOptions,
+  type AnnotationsPolicyInput,
 } from './annotations.js';
 export { audit } from './audit.js';
-export { normalizeCliArgv } from './cli-argv.js';
+export { argvHasFlag, normalizeCliArgv } from './cli-argv.js';
 export { checkBuildQuality } from './check-build-quality.js';
 export { checkDeps } from './check-deps.js';
 export {

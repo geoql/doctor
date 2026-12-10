@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import {
   applyBaseline,
   applyScopePlan,
+  argvHasFlag,
   audit,
   combineConfigHashes,
   computeConfigHash,
@@ -37,6 +38,7 @@ import {
   resolveScopePlan,
   scopeRequestFromFlags,
   scaffoldCiWorkflow,
+  shouldEmitAnnotations,
   planCiUpgrade,
   renderVerboseTrace,
   gatedFindings,
@@ -164,20 +166,6 @@ interface ProjectInfoJsonPayload {
   hasPinia: boolean;
   hasVueRouter: boolean;
   capabilities: string[];
-}
-
-function isCiEnvironment(): boolean {
-  const env = process.env;
-  return Boolean(
-    env.CI === 'true' ||
-    env.CI === '1' ||
-    env.GITHUB_ACTIONS === 'true' ||
-    env.GITLAB_CI === 'true' ||
-    env.CIRCLECI === 'true' ||
-    env.TRAVIS === 'true' ||
-    env.BUILDKITE === 'true' ||
-    env.JENKINS_HOME,
-  );
 }
 
 function projectInfoToJson(p: ProjectInfo): ProjectInfoJsonPayload {
@@ -733,6 +721,7 @@ function emitReport(
   reporter: ReporterFormat,
   flags: CliFlags,
   includeTestFiles: boolean,
+  ciExplicit: boolean,
 ): void {
   const input = toReporterInput(report, includeTestFiles);
   const out = format(input, reporter, {
@@ -744,25 +733,21 @@ function emitReport(
   } else {
     process.stdout.write(out);
   }
-  const ciExplicitOptOut = flags.ci === false;
-  const ciExplicitOptIn = flags.ci === true;
-  const ciAutoDetected = !ciExplicitOptOut && isCiEnvironment();
-  const wantsAnnotations =
-    flags.annotations === true || ciExplicitOptIn || ciAutoDetected;
   const reporterCarriesAnnotations =
     reporter === 'agent' || reporter === 'pretty';
-  if (
-    wantsAnnotations &&
-    reporterCarriesAnnotations &&
-    !flags.quiet &&
-    report.diagnostics.length > 0
-  ) {
+  const wantsAnnotations = shouldEmitAnnotations({
+    annotations: flags.annotations,
+    ci: flags.ci,
+    ciExplicit,
+    quiet: flags.quiet,
+    hasDiagnostics: report.diagnostics.length > 0,
+  });
+  if (wantsAnnotations && reporterCarriesAnnotations) {
     process.stdout.write(
       `${encodeAnnotations(report.diagnostics, { includeTestFiles })}\n`,
     );
   }
 }
-
 async function maybePushFindings(
   report: AuditReport,
   flags: CliFlags,
@@ -1305,6 +1290,9 @@ async function runRulesEdit(
 
 export async function run(argv: string[] = process.argv): Promise<number> {
   const cli = cac('vue-doctor');
+  // A negatable option parses to its positive default, so `flags.ci` cannot
+  // tell an explicit --ci from the default; the argv can.
+  const ciExplicit = argvHasFlag(argv, 'ci');
 
   cli
     .command(
@@ -1355,8 +1343,8 @@ export async function run(argv: string[] = process.argv): Promise<number> {
     .option('--threshold <n>', 'Minimum passing score (0-100)')
     .option('--score', 'Output only the numeric score (for piping)')
     .option('--annotations', 'Emit GitHub Actions ::error::/::warning:: lines')
-    .option('--ci', 'Auto-enable CI behavior (--annotations on GitHub Actions)')
-    .option('--no-ci', 'Disable CI auto-detection even when CI env is set')
+    .option('--ci', 'Force annotations, as if on GitHub Actions')
+    .option('--no-ci', 'Never emit annotations, even on GitHub Actions')
     .option(
       '--scope <mode>',
       'What to report: full (default) | files (all findings in changed files) | changed (only findings new vs --base) | lines (findings on changed lines) | contextual (findings whose owning element/function/component/file changed)',
@@ -1585,7 +1573,13 @@ export async function run(argv: string[] = process.argv): Promise<number> {
         if (flags.score) {
           process.stdout.write(`${report.score}\n`);
         } else {
-          emitReport(report, reporter, flags, gate.includeTestFiles);
+          emitReport(
+            report,
+            reporter,
+            flags,
+            gate.includeTestFiles,
+            ciExplicit,
+          );
         }
         if (flags.sarifOutput)
           writeSarifReport(report, flags.sarifOutput, gate.includeTestFiles);

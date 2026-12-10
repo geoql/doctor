@@ -69,16 +69,17 @@ Severity is `error | warn | info` throughout. `failOn` accepts `error | warn | n
 
 ### Key exports
 
-| Export                                                  | Purpose                                                                           |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `audit`                                                 | Run the two-pass scan and return the full report.                                 |
-| `format`                                                | Render a report as `agent`, `pretty`, `json`, `json-compact`, `sarif`, or `html`. |
-| `loadDoctorConfig`, `defineConfig`, `mergeCliOverrides` | Load `doctor.config.ts` (via `c12`) and layer CLI overrides on top.               |
-| `detectProject`                                         | Detect framework, versions, and capability tokens used to gate rules.             |
-| `listRules`, `RULE_REGISTRY`, `loadRuleDoc`             | Inspect the rule registry and per-rule docs.                                      |
-| `scoreDiagnostics`                                      | Deterministic 0–100 scoring with the breakdown.                                   |
-| `listChangedFiles`                                      | Resolve diff/staged file scopes for incremental runs.                             |
-| `encodeAnnotations`                                     | Emit GitHub Actions `::error::` / `::warning::` lines.                            |
+| Export                                                  | Purpose                                                                                   |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `audit`                                                 | Run the two-pass scan and return the full report.                                         |
+| `format`                                                | Render a report as `agent`, `pretty`, `json`, `json-compact`, `sarif`, or `html`.         |
+| `loadDoctorConfig`, `defineConfig`, `mergeCliOverrides` | Load `doctor.config.ts` (via `c12`) and layer CLI overrides on top.                       |
+| `detectProject`                                         | Detect framework, versions, and capability tokens used to gate rules.                     |
+| `listRules`, `RULE_REGISTRY`, `loadRuleDoc`             | Inspect the rule registry and per-rule docs.                                              |
+| `scoreDiagnostics`                                      | Deterministic 0–100 scoring with the breakdown.                                           |
+| `listChangedFiles`                                      | Resolve diff/staged file scopes for incremental runs.                                     |
+| `encodeAnnotations`                                     | Emit GitHub Actions `::error::` / `::warning::` lines.                                    |
+| `shouldEmitAnnotations`                                 | Decide when to append them: GitHub Actions only, or an explicit `--annotations` / `--ci`. |
 
 Types ship alongside (`AuditConfig`, `AuditReport`, `Diagnostic`, `Severity`, `ReporterFormat`, `ProjectInfo`, `ScoreResult`, and more).
 

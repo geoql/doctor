@@ -1,4 +1,5 @@
 import type { Diagnostic } from './types.js';
+import { detectCiProvider } from './ci/provider-detect.js';
 
 function escapeProperty(value: string): string {
   return value
@@ -51,4 +52,43 @@ export function encodeAnnotations(
   options: AnnotationOptions = {},
 ): string {
   return diagnostics.map((d) => encodeAnnotation(d, options)).join('\n');
+}
+
+/**
+ * True only inside GitHub Actions, the one CI whose runner understands the
+ * `::error` / `::warning` workflow-command lines. `CI=true` alone is not
+ * enough: GitLab, CircleCI, Buildkite and friends would print them as noise.
+ */
+function isGitHubActions(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  return detectCiProvider(env) === 'github';
+}
+
+export interface AnnotationsPolicyInput {
+  /** `--annotations`: emit wherever the CLI runs. */
+  readonly annotations?: boolean;
+  /**
+   * `--ci` / `--no-ci` as parsed. A negatable option makes the parser default
+   * `ci` to `true` (see `argvHasFlag`), so `ci === true` alone proves nothing.
+   */
+  readonly ci?: boolean;
+  /** True when `--ci` actually appeared on the command line. */
+  readonly ciExplicit?: boolean;
+  readonly quiet?: boolean;
+  readonly hasDiagnostics: boolean;
+  /** Injectable for tests; defaults to `process.env`. */
+  readonly env?: Record<string, string | undefined>;
+}
+
+/**
+ * Decide whether to append GitHub Actions annotations to a human report.
+ * Explicit flags win: `--annotations` forces them, `--no-ci` suppresses them
+ * even on GitHub Actions. Auto-detection is GitHub Actions only.
+ */
+export function shouldEmitAnnotations(input: AnnotationsPolicyInput): boolean {
+  if (input.quiet === true || !input.hasDiagnostics) return false;
+  if (input.annotations === true) return true;
+  if (input.ci === false) return false;
+  return input.ciExplicit === true || isGitHubActions(input.env);
 }
