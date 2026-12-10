@@ -2,6 +2,10 @@
 
 > Your agent writes bad Vue/Nuxt. This catches it.
 
+<p align="center">
+  <img src=".github/assets/demo.gif" alt="vue-doctor run against the public antfu/vitesse repo: score 92/100, three findings listed with their fix hints and docs links" width="940" />
+</p>
+
 [![npm](https://img.shields.io/npm/v/@geoql/vue-doctor?label=vue-doctor)](https://www.npmjs.com/package/@geoql/vue-doctor)
 [![npm](https://img.shields.io/npm/v/@geoql/nuxt-doctor?label=nuxt-doctor)](https://www.npmjs.com/package/@geoql/nuxt-doctor)
 [![JSR](https://jsr.io/badges/@geoql/vue-doctor)](https://jsr.io/@geoql/vue-doctor)
@@ -19,6 +23,13 @@ Full docs, rule reference, config, and scoring live at [docs.the-doctor.report](
 ## Hosted dashboard (optional)
 
 The CLI is the whole product and stays free. If you want the score tracked over time instead of just printed once, [the-doctor.report](https://the-doctor.report/?utm_source=github&utm_medium=readme&utm_campaign=repo-pitch) is a hosted dashboard: push a run from CI with `--push`, and it keeps the score trend, per-rule findings, and per-branch history for each project. It stores rule IDs, severities, and file paths only — never your source, snippets, or messages. Nothing about local CLI usage phones home; the dashboard is opt-in and gated behind your own API key, or, in GitHub Actions, a keyless OIDC token (`permissions: id-token: write` plus the the-doctor.report GitHub App).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/dashboard-dark.png" />
+    <img src=".github/assets/dashboard-light.png" alt="the-doctor.report project page for the public geoql/v-mapkit project: score 90/100, 10 warnings, and a score-trend chart" width="940" />
+  </picture>
+</p>
 
 ## Ecosystem
 
