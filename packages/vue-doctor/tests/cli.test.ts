@@ -762,6 +762,12 @@ describe('run', () => {
     );
   });
 
+  it('does not emit annotations outside GitHub Actions with no flag', async () => {
+    const code = await run(['node', 'vue-doctor', violationDir]);
+    expect(code).toBe(1);
+    expect(stdout.join('')).not.toContain('::');
+  });
+
   it('--ci explicitly enables annotations even when CI env is unset', async () => {
     const ciSaved = process.env.CI;
     const ghaSaved = process.env.GITHUB_ACTIONS;
@@ -777,29 +783,32 @@ describe('run', () => {
     }
   });
 
-  it('auto-emits annotations when CI=true env is set (no flag needed)', async () => {
+  it('ignores CI=true from non-GitHub providers', async () => {
     const ciSaved = process.env.CI;
     process.env.CI = 'true';
     try {
       const code = await run(['node', 'vue-doctor', violationDir]);
       expect(code).toBe(1);
-      expect(stdout.join('')).toMatch(/::error file=/);
+      expect(stdout.join('')).not.toContain('::');
     } finally {
       if (ciSaved === undefined) delete process.env.CI;
       else process.env.CI = ciSaved;
     }
   });
 
-  it('--no-ci suppresses CI auto-detection even with CI=true', async () => {
+  it('--no-ci suppresses annotations on GitHub Actions', async () => {
     const ciSaved = process.env.CI;
-    process.env.CI = 'true';
+    const ghaSaved = process.env.GITHUB_ACTIONS;
+    delete process.env.CI;
+    process.env.GITHUB_ACTIONS = 'true';
     try {
       const code = await run(['node', 'vue-doctor', '--no-ci', violationDir]);
       expect(code).toBe(1);
-      expect(stdout.join('')).not.toContain('::error');
+      expect(stdout.join('')).not.toContain('::');
     } finally {
-      if (ciSaved === undefined) delete process.env.CI;
-      else process.env.CI = ciSaved;
+      if (ciSaved !== undefined) process.env.CI = ciSaved;
+      if (ghaSaved === undefined) delete process.env.GITHUB_ACTIONS;
+      else process.env.GITHUB_ACTIONS = ghaSaved;
     }
   });
 

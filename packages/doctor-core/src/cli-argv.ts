@@ -31,3 +31,19 @@ export function normalizeCliArgv(argv: readonly string[]): string[] {
   }
   return out;
 }
+
+/**
+ * True when `--<name>` (or `--<name>=true`) appears before any `--`
+ * passthrough. A negatable option (`--ci` plus `--no-ci`) parses to the same
+ * value as its positive default when neither flag is passed, so the argv is
+ * the only way to tell an explicit `--ci` from that default.
+ */
+export function argvHasFlag(argv: readonly string[], name: string): boolean {
+  const flag = `--${name}`;
+  for (const token of argv) {
+    if (token === '--') return false;
+    if (token === flag) return true;
+    if (token.startsWith(`${flag}=`)) return token !== `${flag}=false`;
+  }
+  return false;
+}
