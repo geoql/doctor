@@ -53,12 +53,12 @@
     "@geoql/doctor-rule-core": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
-    "oxc-parser": "^0.161.0",
+    "@types/node": "^26.6.12",
+    "oxc-parser": "^0.162.0",
     "typescript": "^6.0.3"
   },
   "peerDependencies": {
-    "oxlint": "^1.66.0"
+    "oxlint": "^1.97.0"
   },
   "engines": {
     "node": ">=24"

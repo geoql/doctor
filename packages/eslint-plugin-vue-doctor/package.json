@@ -54,13 +54,13 @@
   },
   "devDependencies": {
     "@geoql/doctor-core": "workspace:*",
-    "@types/node": "^26.6.11",
-    "@typescript-eslint/parser": "^8.74.0",
-    "eslint": "^10.16.0",
+    "@types/node": "^26.6.12",
+    "@typescript-eslint/parser": "^8.75.0",
+    "eslint": "^10.17.0",
     "typescript": "^6.0.3"
   },
   "peerDependencies": {
-    "eslint": ">=9.0.0"
+    "eslint": "^10.17.0"
   },
   "engines": {
     "node": ">=24"
