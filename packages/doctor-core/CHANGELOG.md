@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.13.1](https://github.com/geoql/doctor/compare/doctor-core-v1.13.0...doctor-core-v1.13.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **core:** only emit annotations inside github actions ([#440](https://github.com/geoql/doctor/issues/440)) ([f7e86b5](https://github.com/geoql/doctor/commit/f7e86b5c9741623b3f9149c048e6abc8513decda))
+* **deps:** every dependency on its latest release ([#441](https://github.com/geoql/doctor/issues/441)) ([39aeaab](https://github.com/geoql/doctor/commit/39aeaab8adef3770ae22610d30635391f88ee002))
+
+
+### Miscellaneous
+
+* **deps-dev:** bump knip from 6.50.0 to 6.51.1 ([#433](https://github.com/geoql/doctor/issues/433)) ([59e8607](https://github.com/geoql/doctor/commit/59e8607c3ede41306955adb9e3e1cd34efefba4f))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @geoql/oxlint-plugin-nuxt-doctor bumped to 1.2.8
+    * @geoql/oxlint-plugin-vue-doctor bumped to 1.4.7
+
 ## [1.13.0](https://github.com/geoql/doctor/compare/doctor-core-v1.12.0...doctor-core-v1.13.0) (2026-12-03)
 
 

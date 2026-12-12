@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.2.8](https://github.com/geoql/doctor/compare/oxlint-plugin-nuxt-doctor-v1.2.7...oxlint-plugin-nuxt-doctor-v1.2.8) (2026-12-12)
+
+
+### Bug Fixes
+
+* **deps:** every dependency on its latest release ([#441](https://github.com/geoql/doctor/issues/441)) ([39aeaab](https://github.com/geoql/doctor/commit/39aeaab8adef3770ae22610d30635391f88ee002))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @geoql/doctor-rule-core bumped to 1.5.3
+
 ## [1.2.7](https://github.com/geoql/doctor/compare/oxlint-plugin-nuxt-doctor-v1.2.6...oxlint-plugin-nuxt-doctor-v1.2.7) (2026-12-03)
 
 

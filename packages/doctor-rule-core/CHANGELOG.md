@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.3](https://github.com/geoql/doctor/compare/doctor-rule-core-v1.5.2...doctor-rule-core-v1.5.3) (2026-12-12)
+
+
+### Bug Fixes
+
+* **deps:** every dependency on its latest release ([#441](https://github.com/geoql/doctor/issues/441)) ([39aeaab](https://github.com/geoql/doctor/commit/39aeaab8adef3770ae22610d30635391f88ee002))
+
 ## [1.5.2](https://github.com/geoql/doctor/compare/doctor-rule-core-v1.5.1...doctor-rule-core-v1.5.2) (2026-12-03)
 
 
