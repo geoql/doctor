@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.13.1](https://github.com/geoql/doctor/compare/vue-doctor-v1.13.0...vue-doctor-v1.13.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **core:** only emit annotations inside github actions ([#440](https://github.com/geoql/doctor/issues/440)) ([f7e86b5](https://github.com/geoql/doctor/commit/f7e86b5c9741623b3f9149c048e6abc8513decda))
+* **deps:** every dependency on its latest release ([#441](https://github.com/geoql/doctor/issues/441)) ([39aeaab](https://github.com/geoql/doctor/commit/39aeaab8adef3770ae22610d30635391f88ee002))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @geoql/doctor-core bumped to 1.13.1
+    * @geoql/oxlint-plugin-vue-doctor bumped to 1.4.7
+
 ## [1.13.0](https://github.com/geoql/doctor/compare/vue-doctor-v1.12.0...vue-doctor-v1.13.0) (2026-12-03)
 
 
