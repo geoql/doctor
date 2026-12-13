@@ -58,7 +58,7 @@
     "typescript": "^6.0.3"
   },
   "peerDependencies": {
-    "oxlint": "^1.97.0"
+    "oxlint": "^1.66.0"
   },
   "engines": {
     "node": ">=24"
