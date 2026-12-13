@@ -76,8 +76,8 @@
     "typescript": "^6.0.3"
   },
   "peerDependencies": {
-    "knip": "^6.55.0",
-    "oxlint": "^1.97.0"
+    "knip": "^6.14.2",
+    "oxlint": "^1.66.0"
   },
   "engines": {
     "node": ">=24"
