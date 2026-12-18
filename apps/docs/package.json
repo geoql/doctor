@@ -21,7 +21,7 @@
     "format:check": "vp fmt --check ."
   },
   "dependencies": {
-    "@cf-wasm/og": "^0.5.0",
+    "@cf-wasm/og": "^0.7.1",
     "@iconify-json/lucide": "^1.2.165",
     "@lucide/vue": "^1.91.0",
     "@nuxt/content": "^3.17.0",
