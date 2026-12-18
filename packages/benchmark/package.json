@@ -15,7 +15,7 @@
   },
   "devDependencies": {
     "@nuxt/eslint-config": "^1.17.0",
-    "@typescript-eslint/parser": "^8.75.0",
+    "@typescript-eslint/parser": "^8.76.0",
     "eslint": "^10.17.0",
     "eslint-plugin-vue": "^10.13.0",
     "mitata": "^1.0.34",
