@@ -11,6 +11,13 @@ const FIXTURE = resolve(
   'nuxt-convention-files',
 );
 
+const SHARED_AND_BUILDER_FIXTURE = resolve(
+  import.meta.dirname,
+  'fixtures',
+  'dead-code',
+  'nuxt-shared-and-builder',
+);
+
 async function deadCode() {
   const projectInfo = await detectProject(FIXTURE);
   const doctorConfig = await loadDoctorConfig(FIXTURE);
@@ -46,5 +53,33 @@ describe('checkDeadCode — Nuxt convention and hook-run files', () => {
       .filter((d) => d.ruleId === 'dead-code/unused-dependency')
       .map((d) => d.message);
     expect(unusedDeps.some((m) => m.includes('vue-tsc'))).toBe(false);
+  }, 60_000);
+
+  it('keeps Nuxt shared/utils and shared/types auto-imports and the Nitro builder package out of dead-code, while still flagging real orphans and unused deps', async () => {
+    const projectInfo = await detectProject(SHARED_AND_BUILDER_FIXTURE);
+    const doctorConfig = await loadDoctorConfig(SHARED_AND_BUILDER_FIXTURE);
+    const diagnostics = await checkDeadCode({
+      projectInfo,
+      doctorConfig,
+      enabled: true,
+      timeoutMs: 60_000,
+    });
+    const unusedFiles = diagnostics
+      .filter((d) => d.ruleId === 'dead-code/unused-file')
+      .map((d) => d.file);
+    const unusedDeps = diagnostics
+      .filter((d) => d.ruleId === 'dead-code/unused-dependency')
+      .map((d) => d.message);
+    expect(unusedFiles.some((f) => f.endsWith('shared/types/plans.ts'))).toBe(
+      false,
+    );
+    expect(unusedFiles.some((f) => f.endsWith('shared/utils/format.ts'))).toBe(
+      false,
+    );
+    expect(unusedFiles.some((f) => f.endsWith('shared/orphan.ts'))).toBe(true);
+    expect(unusedDeps.some((m) => m.includes('@nuxt/nitropack-server'))).toBe(
+      false,
+    );
+    expect(unusedDeps.some((m) => m.includes('left-pad'))).toBe(true);
   }, 60_000);
 });

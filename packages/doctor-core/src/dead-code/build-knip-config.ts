@@ -193,6 +193,20 @@ export async function buildKnipConfig(
     : [];
 
   const packageJson = await readPackageJson(projectInfo.rootDirectory);
+  const declaredPackages = new Set([
+    ...Object.keys(packageJson?.dependencies ?? {}),
+    ...Object.keys(packageJson?.devDependencies ?? {}),
+    ...Object.keys(packageJson?.peerDependencies ?? {}),
+    ...Object.keys(packageJson?.optionalDependencies ?? {}),
+  ]);
+  // Nuxt 5 chooses its Nitro server builder from the declared Nitro runtime
+  // package and imports the builder by name at build time (with `nitropack`
+  // declared, Nuxt loads `@nuxt/nitropack-server`). No source file imports the
+  // builder, so knip reports it as an unused dependency.
+  const nuxtServerBuilderDeps =
+    isNuxt && declaredPackages.has('nitropack')
+      ? ['@nuxt/nitropack-server']
+      : [];
 
   const frameworkEntry = isNuxt
     ? [
@@ -200,6 +214,10 @@ export async function buildKnipConfig(
         'app/**/*.ts',
         'server/**/*.ts',
         'nuxt.config.{ts,js,mjs}',
+        // Nuxt auto-imports shared/utils and shared/types into the app and
+        // server, so files there have no explicit importer.
+        'shared/utils/**/*.ts',
+        'shared/types/**/*.ts',
         ...moduleConventionEntries({
           ...packageJson?.dependencies,
           ...packageJson?.devDependencies,
@@ -240,6 +258,7 @@ export async function buildKnipConfig(
         '@geoql/vue-doctor',
         '@geoql/nuxt-doctor',
         ...(requiresVueTsc(projectInfo) ? ['vue-tsc'] : []),
+        ...nuxtServerBuilderDeps,
         ...catalogDependencies,
         // Packages consumed only through AutoImport `imports` presets.
         ...viteAutoResolve.packages,
