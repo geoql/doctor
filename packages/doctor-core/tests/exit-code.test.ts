@@ -17,7 +17,12 @@ describe('parseWarningExitCode', () => {
 });
 
 describe('resolveExitCode', () => {
-  const base = { exitCode: 0 as const, errorCount: 0, warnCount: 0 };
+  const base = {
+    exitCode: 0 as const,
+    errorCount: 0,
+    warnCount: 0,
+    scoreResult: { passed: true },
+  };
 
   it('returns report.exitCode when no warning code is configured', () => {
     expect(
@@ -43,7 +48,12 @@ describe('resolveExitCode', () => {
   it('keeps errors at 1', () => {
     expect(
       resolveExitCode(
-        { exitCode: 1, errorCount: 1, warnCount: 4 },
+        {
+          exitCode: 1,
+          errorCount: 1,
+          warnCount: 4,
+          scoreResult: { passed: true },
+        },
         { failOn: 'warn', warningExitCode: 9 },
       ),
     ).toBe(1);
@@ -58,10 +68,29 @@ describe('resolveExitCode', () => {
     ).toBe(9);
     expect(
       resolveExitCode(
-        { exitCode: 1, errorCount: 0, warnCount: 2 },
+        {
+          exitCode: 1,
+          errorCount: 0,
+          warnCount: 2,
+          scoreResult: { passed: true },
+        },
         { failOn: 'warn', warningExitCode: 78 },
       ),
     ).toBe(78);
+  });
+
+  it('keeps exit 1 when the score is under the threshold and warns only', () => {
+    expect(
+      resolveExitCode(
+        {
+          exitCode: 1,
+          errorCount: 0,
+          warnCount: 2,
+          scoreResult: { passed: false },
+        },
+        { failOn: 'error', warningExitCode: 9 },
+      ),
+    ).toBe(1);
   });
 
   it('stays advisory with failOn none', () => {

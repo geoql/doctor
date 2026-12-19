@@ -70,7 +70,7 @@ deno run -A jsr:@geoql/vue-doctor
 deno run -A jsr:@geoql/nuxt-doctor
 ```
 
-Both CLIs print a health score with grouped diagnostics and exit non-zero when findings breach your `--fail-on` threshold, so they drop straight into CI.
+Both CLIs print a health score with grouped diagnostics and exit non-zero when findings breach your `--fail-on` threshold or the score falls below `--threshold`, so they drop straight into CI.
 
 ## Monorepo layout
 
@@ -101,7 +101,7 @@ Both `vue-doctor` and `nuxt-doctor` share the same surface. Key flags:
 | `--preset <name>`                        | Base preset: `minimal` \| `recommended` \| `strict` \| `all`                                                               |
 | `--format <kind>`                        | `agent` (default) \| `pretty` \| `json` \| `json-compact` \| `sarif` \| `html` \| `pr-comment`                             |
 | `--fail-on <level>`                      | Exit non-zero on `error` \| `warn` \| `none` (default `error`)                                                             |
-| `--threshold <n>`                        | Minimum passing score 0-100                                                                                                |
+| `--threshold <n>`                        | Minimum passing score 0-100; exits 1 when the score is below it                                                            |
 | `--rule <id:level>`                      | Override one rule (repeatable), e.g. `--rule a/b:off`                                                                      |
 | `--fix`                                  | Auto-fix oxlint-pass findings in place (full scan only)                                                                    |
 | `--diff` / `--staged` / `--full`         | Scope to changed, staged, or all files                                                                                     |

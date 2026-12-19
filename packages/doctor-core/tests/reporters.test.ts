@@ -126,6 +126,25 @@ describe('agent reporter', () => {
     );
   });
 
+  it('prints the failed threshold verdict under the score line', () => {
+    const diagnostics = [diag({ severity: 'warn' })];
+    const score = scoreDiagnostics(diagnostics, { threshold: 99 });
+    const out = agentReport(makeInput({ diagnostics, score }));
+    expect(score.score).toBe(98);
+    expect(out).toContain(
+      'SCORE: 98/100 (threshold: 99)\nFAIL: score 98 is under threshold 99\n',
+    );
+  });
+
+  it('keeps the failed threshold verdict with quiet output', () => {
+    const diagnostics = [diag({ severity: 'warn' })];
+    const score = scoreDiagnostics(diagnostics, { threshold: 99 });
+    const out = agentReport(makeInput({ diagnostics, score }), { quiet: true });
+    expect(out).toBe(
+      'SCORE: 98/100 (threshold: 99)\nFAIL: score 98 is under threshold 99\n',
+    );
+  });
+
   it('emits zero ANSI escapes', () => {
     const out = agentReport(makeInput({ diagnostics: [diag({})] }));
     expect(out).not.toMatch(ANSI);

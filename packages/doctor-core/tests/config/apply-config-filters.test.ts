@@ -262,4 +262,22 @@ describe('scored and gated findings', () => {
     expect(onlyKey.exitCode).toBe(0);
     expect(onlyKey.gate).toEqual({ errorCount: 0, warnCount: 0 });
   });
+
+  it('exits 1 when the score is under the threshold, even for an empty kept set', () => {
+    const input = report([diag(HEX, 'src/ui/Card.vue', 'warn')]);
+    const scoreResult = scoreDiagnostics(input.diagnostics, { threshold: 99 });
+    const out = applyConfigFilters(
+      {
+        ...input,
+        score: scoreResult.score,
+        warnCount: scoreResult.warnCount,
+        scoreResult,
+      },
+      { failOn: 'none', surfaces: { score: {} } },
+    );
+    expect(out.scoreResult.score).toBe(98);
+    expect(out.scoreResult.passed).toBe(false);
+    expect(out.exitCode).toBe(1);
+    expect(narrowReport(out, [], { failOn: 'none' }).exitCode).toBe(1);
+  });
 });

@@ -113,6 +113,17 @@ describe('narrowReport', () => {
       ).gate,
     ).toEqual({ errorCount: 0, warnCount: 1 });
   });
+
+  it('exits 1 when the report score is under its threshold, even for an empty kept set', () => {
+    const all = [diag({ severity: 'warn' })];
+    const report = reportOf(all, {
+      scoreResult: scoreDiagnostics(all, { threshold: 99 }),
+    });
+    expect(report.scoreResult.passed).toBe(false);
+    const narrowed = narrowReport(report, [], { failOn: 'none' });
+    expect(narrowed.scoreResult.passed).toBe(false);
+    expect(narrowed.exitCode).toBe(1);
+  });
 });
 
 describe('computeConfigHash', () => {

@@ -51,15 +51,13 @@ export function filterReportByRules(
 
   let exitCode: 0 | 1 | 2 = report.exitCode;
   if (exitCode !== 2) {
-    if (failOn === 'none') {
-      exitCode = 0;
-    } else {
-      const tripping =
-        failOn === 'warn'
+    const tripping =
+      failOn === 'none'
+        ? 0
+        : failOn === 'warn'
           ? scoreResult.errorCount + scoreResult.warnCount
           : scoreResult.errorCount;
-      exitCode = tripping > 0 ? 1 : 0;
-    }
+    exitCode = tripping > 0 || !scoreResult.passed ? 1 : 0;
   }
   // When the audit reported an oxlint-crash exit=2 it usually also set
   // scoreResult.keepResultFromOxlint — not applicable here, the helper

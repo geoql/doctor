@@ -464,3 +464,61 @@ describe('audit', () => {
     expect(totalRules).toBe(report.diagnostics.length);
   });
 });
+
+describe('audit threshold gate', () => {
+  function warnFixture(): Promise<string> {
+    return fixture({
+      'Component.vue':
+        '<template>\n  <Item v-for="x in xs" :key="x.id" :style="{ bold: true }" />\n</template>\n',
+    });
+  }
+
+  it('exits 1 under the threshold and 0 at or above it (known score 98)', async () => {
+    const dir = await warnFixture();
+    const under = await audit({ rootDir: dir, deadCode: false, threshold: 99 });
+    expect(under.score).toBe(98);
+    expect(under.errorCount).toBe(0);
+    expect(under.scoreResult.passed).toBe(false);
+    expect(under.exitCode).toBe(1);
+
+    const equal = await audit({ rootDir: dir, deadCode: false, threshold: 98 });
+    expect(equal.scoreResult.passed).toBe(true);
+    expect(equal.exitCode).toBe(0);
+
+    const over = await audit({ rootDir: dir, deadCode: false, threshold: 90 });
+    expect(over.exitCode).toBe(0);
+  });
+
+  it('exits 0 when no threshold is given (default 0)', async () => {
+    const dir = await warnFixture();
+    const report = await audit({ rootDir: dir, deadCode: false });
+    expect(report.score).toBe(98);
+    expect(report.exitCode).toBe(0);
+  });
+
+  it('exits 1 under the threshold even with failOn none', async () => {
+    const dir = await warnFixture();
+    const report = await audit({
+      rootDir: dir,
+      deadCode: false,
+      threshold: 99,
+      failOn: 'none',
+    });
+    expect(report.exitCode).toBe(1);
+  });
+
+  it('exits 1 on an error finding while the score is over the threshold', async () => {
+    const dir = await fixture({
+      'bad.vue': '<template><li v-for="i in items">{{ i }}</li></template>\n',
+    });
+    const report = await audit({
+      rootDir: dir,
+      deadCode: false,
+      threshold: 50,
+    });
+    expect(report.score).toBeGreaterThan(50);
+    expect(report.scoreResult.passed).toBe(true);
+    expect(report.errorCount).toBeGreaterThanOrEqual(1);
+    expect(report.exitCode).toBe(1);
+  });
+});
