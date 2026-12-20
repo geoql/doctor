@@ -77,6 +77,8 @@ describe('buildKnipConfig', () => {
       'app/**/*.ts',
       'server/**/*.ts',
       'nuxt.config.{ts,js,mjs}',
+      'shared/utils/**/*.ts',
+      'shared/types/**/*.ts',
     ]);
     expect(config.compilers).toEqual({ nuxt: true });
   });
@@ -123,6 +125,56 @@ describe('buildKnipConfig', () => {
       baseConfig,
     );
     expect(unknown.ignoreDependencies).not.toContain('vue-tsc');
+  });
+
+  it('ignores @nuxt/nitropack-server when nitropack is declared (Nuxt loads the builder by name)', async () => {
+    const root = await tmp();
+    await writeFile(
+      join(root, 'package.json'),
+      JSON.stringify({
+        name: 'app',
+        dependencies: { nitropack: '2.14.0' },
+        devDependencies: { '@nuxt/nitropack-server': '5.0.0-alpha.0' },
+      }),
+    );
+    const config = await buildKnipConfig(
+      { ...nuxtProjectInfo, rootDirectory: root },
+      baseConfig,
+    );
+    expect(config.ignoreDependencies).toContain('@nuxt/nitropack-server');
+  });
+
+  it('ignores @nuxt/nitropack-server when nitropack is a peer or optional dependency', async () => {
+    const root = await tmp();
+    await writeFile(
+      join(root, 'package.json'),
+      JSON.stringify({
+        name: 'app',
+        peerDependencies: { vue: '^3.5.0' },
+        optionalDependencies: { nitropack: '2.14.0' },
+      }),
+    );
+    const config = await buildKnipConfig(
+      { ...nuxtProjectInfo, rootDirectory: root },
+      baseConfig,
+    );
+    expect(config.ignoreDependencies).toContain('@nuxt/nitropack-server');
+  });
+
+  it('does not ignore @nuxt/nitropack-server when nitropack is not declared', async () => {
+    const root = await tmp();
+    await writeFile(
+      join(root, 'package.json'),
+      JSON.stringify({
+        name: 'app',
+        dependencies: { '@nuxt/nitropack-server': '5.0.0-alpha.0' },
+      }),
+    );
+    const config = await buildKnipConfig(
+      { ...nuxtProjectInfo, rootDirectory: root },
+      baseConfig,
+    );
+    expect(config.ignoreDependencies).not.toContain('@nuxt/nitropack-server');
   });
 
   it('ignores the example demo workspace for a Vue library', async () => {
