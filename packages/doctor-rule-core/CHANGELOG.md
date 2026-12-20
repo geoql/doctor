@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/geoql/doctor/compare/doctor-rule-core-v1.5.3...doctor-rule-core-v1.6.0) (2026-12-20)
+
+
+### Features
+
+* **nuxt-plugin:** support Nuxt 5 and move the docs app to Nuxt 5 alpha ([#459](https://github.com/geoql/doctor/issues/459)) ([31b5f49](https://github.com/geoql/doctor/commit/31b5f4988380eaf5bd9aa307dc557521e3bb537c))
+
 ## [1.5.3](https://github.com/geoql/doctor/compare/doctor-rule-core-v1.5.2...doctor-rule-core-v1.5.3) (2026-12-13)
 
 

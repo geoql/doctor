@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.19](https://github.com/geoql/doctor/compare/eslint-plugin-vue-doctor-v1.2.18...eslint-plugin-vue-doctor-v1.2.19) (2026-12-20)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @geoql/doctor-rule-core bumped to 1.6.0
+  * devDependencies
+    * @geoql/doctor-core bumped to 1.15.0
+
 ## [1.2.18](https://github.com/geoql/doctor/compare/eslint-plugin-vue-doctor-v1.2.17...eslint-plugin-vue-doctor-v1.2.18) (2026-12-20)
 
 

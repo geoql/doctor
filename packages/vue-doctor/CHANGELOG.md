@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.13.4](https://github.com/geoql/doctor/compare/vue-doctor-v1.13.3...vue-doctor-v1.13.4) (2026-12-20)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @geoql/doctor-core bumped to 1.15.0
+    * @geoql/oxlint-plugin-vue-doctor bumped to 1.4.8
+
 ## [1.13.3](https://github.com/geoql/doctor/compare/vue-doctor-v1.13.2...vue-doctor-v1.13.3) (2026-12-20)
 
 
