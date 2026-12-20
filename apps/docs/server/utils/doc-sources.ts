@@ -1,3 +1,4 @@
+import { useStorage } from 'nitropack/runtime';
 import type { DocSource } from './llms';
 
 // The content/ tree is mounted as the `docs` server asset (nuxt.config

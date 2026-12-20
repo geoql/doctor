@@ -12,6 +12,10 @@ import { noDocumentInSetup } from './hydration/no-document-in-setup.js';
 import { createErrorOnFailure } from './server-routes/createError-on-failure.js';
 import { defineEventHandlerTyped } from './server-routes/defineEventHandler-typed.js';
 import { validateBodyWithH3V2 } from './server-routes/validate-body-with-h3-v2.js';
+import { explicitServerImports } from './server-routes/explicit-server-imports.js';
+import { noRuntimeConfigEvent } from './server-routes/no-runtime-config-event.js';
+import { noRemovedNuxt5Apis } from './ai-slop/no-removed-nuxt5-apis.js';
+import { noFetchParamsOption } from './data-fetching/no-fetch-params-option.js';
 
 function coreRule(
   id: string,
@@ -79,6 +83,34 @@ export const NUXT_RULES: readonly CoreRule[] = [
     'warn',
     true,
     defineRule(createErrorOnFailure),
+  ),
+  coreRule(
+    'server-routes/explicit-server-imports',
+    'server-routes',
+    'warn',
+    true,
+    defineRule(explicitServerImports),
+  ),
+  coreRule(
+    'server-routes/no-runtime-config-event',
+    'server-routes',
+    'warn',
+    true,
+    defineRule(noRuntimeConfigEvent),
+  ),
+  coreRule(
+    'ai-slop/no-removed-nuxt5-apis',
+    'ai-slop',
+    'warn',
+    true,
+    defineRule(noRemovedNuxt5Apis),
+  ),
+  coreRule(
+    'data-fetching/no-fetch-params-option',
+    'data-fetching',
+    'warn',
+    true,
+    defineRule(noFetchParamsOption),
   ),
   coreRule(
     'hydration/no-document-in-setup',

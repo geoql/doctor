@@ -74,7 +74,7 @@ const TEST_NOISE_RULE_IDS: ReadonlySet<string> = new Set([
 ]);
 
 const MIGRATION_HINT_PATTERN =
-  /deprecated|no-vue-cli|major-current|incompatible-with-nuxt-4|uses-app-directory|no-mixed-options-and-composition-api/;
+  /deprecated|no-vue-cli|major-current|incompatible-with-nuxt-4|uses-app-directory|no-mixed-options-and-composition-api|nuxt5/;
 
 /** Derive a rule's tags from its id, category, and source. */
 export function deriveRuleTags(rule: RuleDefinition): RuleTag[] {
@@ -598,6 +598,13 @@ const RULE_DEFINITIONS: readonly RuleDefinition[] = [
     recommended: true,
   },
   {
+    id: 'nuxt-doctor/nitro/removed-nuxt5-options',
+    severity: 'warn',
+    category: 'nitro',
+    source: 'doctor',
+    recommended: true,
+  },
+  {
     id: 'nuxt-doctor/nitro/runtime-config-typed',
     severity: 'info',
     category: 'nitro',
@@ -726,6 +733,34 @@ const RULE_DEFINITIONS: readonly RuleDefinition[] = [
     id: 'nuxt-doctor/server-routes/createError-on-failure',
     severity: 'warn',
     category: 'server-routes',
+    source: 'doctor',
+    recommended: true,
+  },
+  {
+    id: 'nuxt-doctor/server-routes/explicit-server-imports',
+    severity: 'warn',
+    category: 'server-routes',
+    source: 'doctor',
+    recommended: true,
+  },
+  {
+    id: 'nuxt-doctor/server-routes/no-runtime-config-event',
+    severity: 'warn',
+    category: 'server-routes',
+    source: 'doctor',
+    recommended: true,
+  },
+  {
+    id: 'nuxt-doctor/ai-slop/no-removed-nuxt5-apis',
+    severity: 'warn',
+    category: 'ai-slop',
+    source: 'doctor',
+    recommended: true,
+  },
+  {
+    id: 'nuxt-doctor/data-fetching/no-fetch-params-option',
+    severity: 'warn',
+    category: 'data-fetching',
     source: 'doctor',
     recommended: true,
   },

@@ -28,7 +28,7 @@ Tagline: _"Your agent writes bad Vue/Nuxt. This catches it."_
 - ❌ Not a replacement for ESLint/oxlint — complements them with rules too expensive/contextual for general lint.
 - ❌ The OSS CLI ships **no remote dependency** — all scoring is **local + deterministic** (same code in → same score out, fully offline). A hosted layer (`the-doctor.report`: score history, PR-trend graphs, team dashboards, CI baseline-gating) is a separate product built on top of this open core; it is out of scope for this repo and never required to run the CLI.
 - ❌ Not a fixer-first tool. `--fix` lands in Phase 5, after rules are stable.
-- ❌ Not Vue 2 / Nuxt 2 / Nuxt 3 compatible. **Vue 3 + Nuxt 4 only.** No backward-compat shims, no `compatibilityVersion: 3` detection — we assume the new `app/` directory layout, modern data-fetching defaults, and Nuxt 4 module APIs.
+- ❌ Not Vue 2 / Nuxt 2 / Nuxt 3 compatible. **Vue 3 + Nuxt 4 and 5 only.** No backward-compat shims, no `compatibilityVersion: 3` detection — we assume the new `app/` directory layout, modern data-fetching defaults, and Nuxt 4/5 module APIs. Nuxt 5 is detected with the `nuxt:5` capability (plus `nitro:2`/`nitro:3`, `auto-imports:nitro`, `nitro-legacy`); Nuxt 5-only migration rules gate on those tokens, so Nuxt 4 projects never see them.
 
 ---
 
@@ -668,36 +668,41 @@ Notable rules from `@nuxt/eslint` we leverage:
 - `nuxt/no-cjs-in-config` (nuxt.config.ts must be ESM)
 - All `vue/*` rules from the leverage list above (auto-enabled by Nuxt projects)
 
-### 9.4 nuxt-doctor — what we OWN (`@geoql/oxlint-plugin-nuxt-doctor`) — **Nuxt 4 only**
+### 9.4 nuxt-doctor — what we OWN (`@geoql/oxlint-plugin-nuxt-doctor`) — **Nuxt 4 and 5**
 
-| Category          | Rule id                                            | Severity | Coverage        | AI-priority | Source                                                                           |
-| ----------------- | -------------------------------------------------- | -------- | --------------- | ----------- | -------------------------------------------------------------------------------- |
-| **ai-slop**       | `ai-slop/no-process-client-server`                 | error    | doctor-augments | high        | Nuxt 4 → `import.meta.*` (covered by @nuxt/eslint but we bump severity to error) |
-|                   | `ai-slop/no-explicit-imports-of-auto-imported`     | warn     | doctor-owned    | high        | `import { ref } from 'vue'` when auto-imported; skips non-Nuxt-env vitest tests  |
-|                   | `ai-slop/no-useState-for-server-data`              | warn     | doctor-owned    | high        | AI pattern: using `useState` where `useFetch`/`useAsyncData` belongs             |
-|                   | `ai-slop/no-fetch-in-setup`                        | warn     | doctor-owned    | high        | raw `fetch()` instead of `useFetch` loses SSR + dedup                            |
-|                   | `ai-slop/no-mixed-app-and-root-layout`             | warn     | doctor-owned    | medium      | Nuxt 4 supports both `app/` and root layout; mixing them breaks resolution       |
-| **structure**     | `structure/uses-app-directory`                     | warn     | doctor-owned    | medium      | Nuxt 4 default; flags legacy flat layout in new projects                         |
-|                   | `structure/nuxt-major-current`                     | info     | doctor-owned    | low         | deps check                                                                       |
-| **data-fetching** | `data-fetching/useAsyncData-key-required-in-loop`  | error    | doctor-owned    | high        | call-site-aware: only when called dynamically                                    |
-|                   | `data-fetching/no-shared-key-across-pages`         | warn     | doctor-owned    | medium      | cross-file analysis — same key in 2+ pages                                       |
-|                   | `data-fetching/ssr-safe-onMounted-only-for-client` | warn     | doctor-owned    | medium      | accessing browser APIs in setup                                                  |
-| **server-routes** | `server-routes/defineEventHandler-typed`           | warn     | doctor-owned    | medium      | type-check for `H3Event` generics                                                |
-|                   | `server-routes/validate-body-with-h3-v2`           | warn     | doctor-owned    | medium      | Nuxt 4 ships h3 v2 — `readValidatedBody` pattern                                 |
-|                   | `server-routes/createError-on-failure`             | warn     | doctor-owned    | medium      | unhandled throws leak stack traces                                               |
-| **seo**           | `seo/useSeoMeta-on-public-page`                    | warn     | doctor-owned    | medium      | pages/ files w/o useSeoMeta; skips noindex and auth-gated pages                  |
-|                   | `seo/og-image-defined`                             | warn     | doctor-owned    | low         | meta property check; skips noindex (page/layout/routeRules) and auth-gated pages |
-|                   | `seo/lang-on-html`                                 | warn     | doctor-owned    | low         | nuxt.config app head check                                                       |
-| **hydration**     | `hydration/clientOnly-for-browser-apis`            | error    | doctor-owned    | high        | `window`/`document` reference in non-client-only                                 |
-|                   | `hydration/no-document-in-setup`                   | error    | doctor-owned    | high        | direct `document` access in setup                                                |
-| **modules-deps**  | `modules-deps/no-modules-incompatible-with-nuxt-4` | warn     | doctor-owned    | medium      | known list of broken-on-4 modules                                                |
-|                   | `modules-deps/recommended-modules-installed`       | info     | doctor-owned    | low         | suggests @nuxt/image, @nuxt/icon, etc.                                           |
-| **nitro**         | `nitro/preset-defined-for-deploy-target`           | warn     | doctor-owned    | medium      | infers from CI / runtime env                                                     |
-|                   | `nitro/compatibilityDate-set`                      | error    | doctor-owned    | high        | Nuxt 4 requires this                                                             |
-|                   | `nitro/runtime-config-typed`                       | info     | doctor-owned    | low         | NuxtConfig type augmentation                                                     |
-| **cloudflare**    | `cloudflare/nitro-cloudflare-preset`               | warn     | doctor-owned    | low         | when wrangler.toml present                                                       |
-|                   | `cloudflare/og-image-via-satori`                   | info     | doctor-owned    | low         | nuxt-seo skill guidance                                                          |
-|                   | `cloudflare/no-node-only-modules`                  | warn     | doctor-owned    | medium      | flags `node:fs` etc. without Cloudflare compat                                   |
+| Category          | Rule id                                            | Severity | Coverage        | AI-priority | Source                                                                             |
+| ----------------- | -------------------------------------------------- | -------- | --------------- | ----------- | ---------------------------------------------------------------------------------- |
+| **ai-slop**       | `ai-slop/no-process-client-server`                 | error    | doctor-augments | high        | Nuxt 4/5 → `import.meta.*` (covered by @nuxt/eslint but we bump severity to error) |
+|                   | `ai-slop/no-removed-nuxt5-apis`                    | warn     | doctor-owned    | high        | Nuxt 5 removed `useServerHead*`, plugin `ssr`, string `getRouteRules`, etc.        |
+|                   | `ai-slop/no-explicit-imports-of-auto-imported`     | warn     | doctor-owned    | high        | `import { ref } from 'vue'` when auto-imported; skips non-Nuxt-env vitest tests    |
+|                   | `ai-slop/no-useState-for-server-data`              | warn     | doctor-owned    | high        | AI pattern: using `useState` where `useFetch`/`useAsyncData` belongs               |
+|                   | `ai-slop/no-fetch-in-setup`                        | warn     | doctor-owned    | high        | raw `fetch()` instead of `useFetch` loses SSR + dedup                              |
+|                   | `ai-slop/no-mixed-app-and-root-layout`             | warn     | doctor-owned    | medium      | Nuxt 4 supports both `app/` and root layout; mixing them breaks resolution         |
+| **structure**     | `structure/uses-app-directory`                     | warn     | doctor-owned    | medium      | Nuxt 4 default; flags legacy flat layout in new projects                           |
+|                   | `structure/nuxt-major-current`                     | info     | doctor-owned    | low         | deps check                                                                         |
+| **data-fetching** | `data-fetching/useAsyncData-key-required-in-loop`  | error    | doctor-owned    | high        | call-site-aware: only when called dynamically                                      |
+|                   | `data-fetching/no-fetch-params-option`             | warn     | doctor-owned    | medium      | Nuxt 5 removed the `params` option on `$fetch`/`useFetch` — use `query`            |
+|                   | `data-fetching/no-shared-key-across-pages`         | warn     | doctor-owned    | medium      | cross-file analysis — same key in 2+ pages                                         |
+|                   | `data-fetching/ssr-safe-onMounted-only-for-client` | warn     | doctor-owned    | medium      | accessing browser APIs in setup                                                    |
+| **server-routes** | `server-routes/defineEventHandler-typed`           | warn     | doctor-owned    | medium      | type-check for `H3Event` generics                                                  |
+|                   | `server-routes/validate-body-with-h3-v2`           | warn     | doctor-owned    | medium      | Nuxt 4/5 ships h3 v2 — `readValidatedBody` pattern                                 |
+|                   | `server-routes/createError-on-failure`             | warn     | doctor-owned    | medium      | unhandled throws leak stack traces (`defineEventHandler` and `defineHandler`)      |
+|                   | `server-routes/explicit-server-imports`            | warn     | doctor-owned    | high        | Nuxt 5 turns server auto-imports off — call with no import fails (NUXT_B9007)      |
+|                   | `server-routes/no-runtime-config-event`            | warn     | doctor-owned    | medium      | Nuxt 5 Nitro v3: `useRuntimeConfig()` no longer accepts `event`                    |
+| **seo**           | `seo/useSeoMeta-on-public-page`                    | warn     | doctor-owned    | medium      | pages/ files w/o useSeoMeta; skips noindex and auth-gated pages                    |
+|                   | `seo/og-image-defined`                             | warn     | doctor-owned    | low         | meta property check; skips noindex (page/layout/routeRules) and auth-gated pages   |
+|                   | `seo/lang-on-html`                                 | warn     | doctor-owned    | low         | nuxt.config app head check                                                         |
+| **hydration**     | `hydration/clientOnly-for-browser-apis`            | error    | doctor-owned    | high        | `window`/`document` reference in non-client-only                                   |
+|                   | `hydration/no-document-in-setup`                   | error    | doctor-owned    | high        | direct `document` access in setup                                                  |
+| **modules-deps**  | `modules-deps/no-modules-incompatible-with-nuxt-4` | warn     | doctor-owned    | medium      | known list of broken-on-4 modules                                                  |
+|                   | `modules-deps/recommended-modules-installed`       | info     | doctor-owned    | low         | suggests @nuxt/image, @nuxt/icon, etc.                                             |
+| **nitro**         | `nitro/preset-defined-for-deploy-target`           | warn     | doctor-owned    | medium      | infers from CI / runtime env                                                       |
+|                   | `nitro/compatibilityDate-set`                      | error    | doctor-owned    | high        | Nuxt 4/5 requires this                                                             |
+|                   | `nitro/removed-nuxt5-options`                      | warn     | doctor-owned    | high        | removed `nuxt.config` options, `nuxt.schema.*`, scanned `server/modules`           |
+|                   | `nitro/runtime-config-typed`                       | info     | doctor-owned    | low         | NuxtConfig type augmentation                                                       |
+| **cloudflare**    | `cloudflare/nitro-cloudflare-preset`               | warn     | doctor-owned    | low         | when wrangler.toml present                                                         |
+|                   | `cloudflare/og-image-via-satori`                   | info     | doctor-owned    | low         | nuxt-seo skill guidance                                                            |
+|                   | `cloudflare/no-node-only-modules`                  | warn     | doctor-owned    | medium      | flags `node:fs` etc. without Cloudflare compat                                     |
 
 ### 9.5 Advisory-only (can't lint, surfaced as info)
 
@@ -718,7 +723,7 @@ Notable rules from `@nuxt/eslint` we leverage:
 | | eslint-plugin-vue-installed | info | deps |
 | | no-deprecated-vue-cli | warn | deps |
 
-### nuxt-doctor (~40 rules, _extends_ vue-doctor by default) — **Nuxt 4 only**
+### nuxt-doctor (~40 rules, _extends_ vue-doctor by default) — **Nuxt 4 and 5**
 
 | Category | Rule | Severity |
 | ----------------- | ------------------------------------ | -------- | ----------------------------------------- |
@@ -857,17 +862,17 @@ All passes emit the canonical `Diagnostic` shape; `mergeDiagnostics` dedupes on 
 
 ## 12. Open risks / TBDs
 
-| Risk                                                                                                                             | Severity              | Mitigation                                                                                                                                                                                                                                                |
-| -------------------------------------------------------------------------------------------------------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **oxlint JS plugin API is ALPHA** (released 2026-03-11). API may break between minor versions before stabilizing                 | High                  | Pin `oxlint` to exact patch range (`~1.67.0`) in plugin packages' `peerDependencies`. Monitor [oxc releases](https://github.com/oxc-project/oxc/releases) weekly. react-doctor has shipped on this in production since `oxlint^1.66` — proves it's usable |
-| **`c12@^4.0.0-beta.5` is beta** — config loader churn                                                                            | Medium                | Use `^3.x` as fallback if 4.x churns. c12 is unjs / Nuxt-team-maintained — they don't break casually                                                                                                                                                      |
-| **eslint-plugin-vue compat in oxlint** — not every plugin rule is supported by oxlint's compat layer; some require ESLint engine | Medium                | Phase 3 explicit task: enumerate which `vue/*` rules work via oxlint compat. Fall back to running ESLint alongside oxlint for unsupported rules (slower but correct)                                                                                      |
-| **`vp pack` for CLI binaries** — vite-plus is library-focused; need to verify `bin` shebang stays intact through bundling        | Medium                | Test in Phase 0 scaffold. Fallback: post-build script prepends shebang                                                                                                                                                                                    |
-| **JSR publishing of `bin` packages** — JSR's `bin` field handling not yet documented as production-ready                         | Low                   | Phase 0 test. Worst case: publish CLI to npm only, plugins to both                                                                                                                                                                                        |
-| **knip programmatic API stability** — knip 6.x is recent                                                                         | Low                   | Fallback: shell out to `knip --reporter json`                                                                                                                                                                                                             |
-| **`pnpm dlx` / `npx` caching** — `npx -y` may serve stale versions                                                               | Low                   | Document `npx -y @geoql/vue-doctor@latest` pattern in README                                                                                                                                                                                              |
-| **Nuxt 5 on the horizon** (`future.compatibilityVersion: 5`) — Vite Environment API migration, normalized page names             | Low (forward-looking) | Doctor targets Nuxt 4 stable. When Nuxt 5 lands, add `nuxt-5` capability + version-gate Nuxt-4-only rules with `disabledBy: ['nuxt:5']`. Architecture supports this natively (mirrors react-doctor's `requires`/`disabledBy` token system)                |
-| **No `oxlint-plugin-vue-best-practices` upstream yet** — we're the first                                                         | Low/Opportunity       | Once stable, propose upstream into oxc org. The Vue ecosystem doesn't have a Vue equivalent to `eslint-plugin-react-hooks` — this is a real gap doctor fills                                                                                              |
+| Risk                                                                                                                               | Severity        | Mitigation                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ---------------------------------------------------------------------------------------------------------------------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **oxlint JS plugin API is ALPHA** (released 2026-03-11). API may break between minor versions before stabilizing                   | High            | Pin `oxlint` to exact patch range (`~1.67.0`) in plugin packages' `peerDependencies`. Monitor [oxc releases](https://github.com/oxc-project/oxc/releases) weekly. react-doctor has shipped on this in production since `oxlint^1.66` — proves it's usable                                                                                                                                                                                                |
+| **`c12@^4.0.0-beta.5` is beta** — config loader churn                                                                              | Medium          | Use `^3.x` as fallback if 4.x churns. c12 is unjs / Nuxt-team-maintained — they don't break casually                                                                                                                                                                                                                                                                                                                                                     |
+| **eslint-plugin-vue compat in oxlint** — not every plugin rule is supported by oxlint's compat layer; some require ESLint engine   | Medium          | Phase 3 explicit task: enumerate which `vue/*` rules work via oxlint compat. Fall back to running ESLint alongside oxlint for unsupported rules (slower but correct)                                                                                                                                                                                                                                                                                     |
+| **`vp pack` for CLI binaries** — vite-plus is library-focused; need to verify `bin` shebang stays intact through bundling          | Medium          | Test in Phase 0 scaffold. Fallback: post-build script prepends shebang                                                                                                                                                                                                                                                                                                                                                                                   |
+| **JSR publishing of `bin` packages** — JSR's `bin` field handling not yet documented as production-ready                           | Low             | Phase 0 test. Worst case: publish CLI to npm only, plugins to both                                                                                                                                                                                                                                                                                                                                                                                       |
+| **knip programmatic API stability** — knip 6.x is recent                                                                           | Low             | Fallback: shell out to `knip --reporter json`                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **`pnpm dlx` / `npx` caching** — `npx -y` may serve stale versions                                                                 | Low             | Document `npx -y @geoql/vue-doctor@latest` pattern in README                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Nuxt 5** (v5.0.0-alpha.0, Dec 15 2026) — Nitro v3/h3 v2, server auto-imports off, `nuxt/server`, removed APIs and config options | Active          | `nuxt:5` + `nitro:2`/`nitro:3` + `auto-imports:nitro` + `nitro-legacy` capability tokens added; Nuxt 5 migration rules gate on them (`requires nuxt:5`). Existing Nuxt 4 rules stay on (Nuxt 5 keeps the `app/` layout and is treated as ≥4). Nuxt 5-api rules: `server-routes/explicit-server-imports`, `server-routes/no-runtime-config-event`, `ai-slop/no-removed-nuxt5-apis`, `data-fetching/no-fetch-params-option`, `nitro/removed-nuxt5-options` |
+| **No `oxlint-plugin-vue-best-practices` upstream yet** — we're the first                                                           | Low/Opportunity | Once stable, propose upstream into oxc org. The Vue ecosystem doesn't have a Vue equivalent to `eslint-plugin-react-hooks` — this is a real gap doctor fills                                                                                                                                                                                                                                                                                             |
 
 ---
 
@@ -913,23 +918,28 @@ For each known Vue/Nuxt concern, who's responsible? This decides "build it ourse
 | Outdated deps                   | `npm outdated` / `taze`                                 | Doctor's `deps/*` rules wrap npm registry                      |
 | Code formatting                 | oxfmt                                                   | Out of scope — different tool                                  |
 
-### Nuxt 4
+### Nuxt 4 / Nuxt 5
 
-| Concern                                  | Existing tool                                    | Doctor's role                                  |
-| ---------------------------------------- | ------------------------------------------------ | ---------------------------------------------- |
-| `import.meta.client` vs `process.client` | `@nuxt/eslint` has rule                          | Bump severity to error                         |
-| Single root in `<template>`              | `@nuxt/eslint`'s `vue/no-multiple-template-root` | Wire it up                                     |
-| CJS in nuxt.config                       | `@nuxt/eslint`                                   | Wire it up                                     |
-| Auto-import collisions                   | _(none)_                                         | **doctor-owned**                               |
-| `useFetch` vs raw `fetch`                | _(none)_                                         | **doctor-owned**                               |
-| `useAsyncData` key safety                | _(none)_                                         | **doctor-owned** (cross-file)                  |
-| Server route validation                  | _(none)_                                         | **doctor-owned**                               |
-| SEO meta on pages                        | `@nuxtjs/seo` module (runtime)                   | Doctor flags missing `useSeoMeta` at lint-time |
-| OG image setup                           | `@nuxtjs/seo` module                             | Advisory + Cloudflare-specific rule            |
-| `compatibilityDate`                      | _(none)_                                         | **doctor-owned** (config check)                |
-| Nuxt 4-incompatible modules              | _(none)_                                         | **doctor-owned** (curated list)                |
-| Cloudflare deploy preset                 | _(none)_                                         | **doctor-owned**                               |
-| `node:fs` in CF Workers                  | _(none)_                                         | **doctor-owned**                               |
+| Concern                                  | Existing tool                                    | Doctor's role                                              |
+| ---------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
+| `import.meta.client` vs `process.client` | `@nuxt/eslint` has rule                          | Bump severity to error                                     |
+| Single root in `<template>`              | `@nuxt/eslint`'s `vue/no-multiple-template-root` | Wire it up                                                 |
+| CJS in nuxt.config                       | `@nuxt/eslint`                                   | Wire it up                                                 |
+| Auto-import collisions                   | _(none)_                                         | **doctor-owned**                                           |
+| `useFetch` vs raw `fetch`                | _(none)_                                         | **doctor-owned**                                           |
+| `useAsyncData` key safety                | _(none)_                                         | **doctor-owned** (cross-file)                              |
+| Server route validation                  | _(none)_                                         | **doctor-owned**                                           |
+| SEO meta on pages                        | `@nuxtjs/seo` module (runtime)                   | Doctor flags missing `useSeoMeta` at lint-time             |
+| OG image setup                           | `@nuxtjs/seo` module                             | Advisory + Cloudflare-specific rule                        |
+| `compatibilityDate`                      | _(none)_                                         | **doctor-owned** (config check)                            |
+| Nuxt 4-incompatible modules              | _(none)_                                         | **doctor-owned** (curated list)                            |
+| Cloudflare deploy preset                 | _(none)_                                         | **doctor-owned**                                           |
+| `node:fs` in CF Workers                  | _(none)_                                         | **doctor-owned**                                           |
+| Nuxt 5 server auto-imports off           | `NUXT_B9007` build diagnostic                    | **doctor-owned** (`server-routes/explicit-server-imports`) |
+| Nuxt 5 `useRuntimeConfig(event)`         | _(none)_                                         | **doctor-owned** (`server-routes/no-runtime-config-event`) |
+| Nuxt 5 removed composables / options     | _(none)_                                         | **doctor-owned** (`ai-slop/no-removed-nuxt5-apis`)         |
+| Nuxt 5 `params` fetch option removed     | _(none)_                                         | **doctor-owned** (`data-fetching/no-fetch-params-option`)  |
+| Nuxt 5 removed config options            | `NUXT_B5045`/warnings                            | **doctor-owned** (`nitro/removed-nuxt5-options`)           |
 
 ---
 
@@ -937,17 +947,18 @@ For each known Vue/Nuxt concern, who's responsible? This decides "build it ourse
 
 To prevent reinventing what already exists, the rule set was derived from these sources (captured 2026-05-28):
 
-| Source                                                                                 | What we used it for                                                   | URL                                                     |
-| -------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------- |
-| react-doctor source (cloned to `/tmp/`)                                                | Architecture pattern, `defineRule` API, CLI flag set, score algorithm | https://github.com/millionco/react-doctor               |
-| eslint-plugin-vue rule index                                                           | Comprehensive list of 252 existing Vue rules to AVOID duplicating     | https://eslint.vuejs.org/rules/                         |
-| `@nuxt/eslint` source                                                                  | Default Nuxt rule set                                                 | https://github.com/nuxt/eslint                          |
-| oxlint JS plugin docs (alpha)                                                          | Plugin API surface, framework gating model                            | https://oxc.rs/blog/2026-03-11-oxlint-js-plugins-alpha  |
-| Nuxt 4 docs                                                                            | Migration breaking changes, h3 v2 patterns, `app/` directory defaults | https://nuxt.com/docs/4.x/                              |
-| Vue 3 docs — style guide A/B/C/D priorities                                            | Anti-pattern severity calibration                                     | https://vuejs.org/style-guide/                          |
-| Vue 3 performance guide                                                                | Performance-class rule sourcing                                       | https://vuejs.org/guide/best-practices/performance.html |
-| Project skills: `vue-best-practices`, `nuxt-best-practices`, `nuxt-seo-best-practices` | AI-agent anti-pattern catalog (high-priority MVP rules)               | local                                                   |
-| `npm view` for every dep                                                               | Version pin verification                                              | live                                                    |
+| Source                                                                                 | What we used it for                                                           | URL                                                     |
+| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------- |
+| react-doctor source (cloned to `/tmp/`)                                                | Architecture pattern, `defineRule` API, CLI flag set, score algorithm         | https://github.com/millionco/react-doctor               |
+| eslint-plugin-vue rule index                                                           | Comprehensive list of 252 existing Vue rules to AVOID duplicating             | https://eslint.vuejs.org/rules/                         |
+| `@nuxt/eslint` source                                                                  | Default Nuxt rule set                                                         | https://github.com/nuxt/eslint                          |
+| oxlint JS plugin docs (alpha)                                                          | Plugin API surface, framework gating model                                    | https://oxc.rs/blog/2026-03-11-oxlint-js-plugins-alpha  |
+| Nuxt 4 docs                                                                            | Migration breaking changes, h3 v2 patterns, `app/` directory defaults         | https://nuxt.com/docs/4.x/                              |
+| Nuxt 5 upgrade guide + v5.0.0-alpha.0 release notes (Dec 2026)                         | Nuxt 5 capability tokens, Nitro v3/h3 v2, `nuxt/server`, removed APIs/options | https://nuxt.com/docs/5.x/getting-started/upgrade       |
+| Vue 3 docs — style guide A/B/C/D priorities                                            | Anti-pattern severity calibration                                             | https://vuejs.org/style-guide/                          |
+| Vue 3 performance guide                                                                | Performance-class rule sourcing                                               | https://vuejs.org/guide/best-practices/performance.html |
+| Project skills: `vue-best-practices`, `nuxt-best-practices`, `nuxt-seo-best-practices` | AI-agent anti-pattern catalog (high-priority MVP rules)                       | local                                                   |
+| `npm view` for every dep                                                               | Version pin verification                                                      | live                                                    |
 
 **Re-audit cadence**: This methodology section MUST be re-run when:
 

@@ -24,8 +24,12 @@ const ANALYTICS = {
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-05-26',
-  future: { compatibilityVersion: 4 },
   devtools: { enabled: false },
+
+  // Nuxt 5 builds with Nitro v3 by default. The docs app stays on the Nitro v2
+  // builder (nitropack + @nuxt/nitropack-server): @nuxt/content 3.17 needs
+  // h3 v1, and the docs site builds its content database through it.
+  server: { builder: '@nuxt/nitropack-server' },
 
   vite: {
     plugins: [tailwindcss()],
@@ -44,25 +48,13 @@ export default defineNuxtConfig({
     '@vueuse/nuxt',
     'motion-v/nuxt',
     'shadcn-nuxt',
-    // Analytics: GA4 via @nuxt/scripts (app/plugins/5.google-analytics.client.ts),
-    // Plausible via the official pa-*.js snippet (app/plugins/7.plausible.client.ts),
-    // OpenPanel via its module. All three fan out from useAnalytics().
-    '@nuxt/scripts',
-    '@openpanel/nuxt',
+    // Analytics: GA4 via Google's gtag.js snippet
+    // (app/plugins/5.google-analytics.client.ts), Plausible via the official
+    // pa-*.js snippet (app/plugins/7.plausible.client.ts), OpenPanel via
+    // @openpanel/web (app/plugins/6.openpanel.client.ts). All three fan out
+    // from useAnalytics(). @nuxt/scripts and @openpanel/nuxt do not run on
+    // Nuxt 5 and were replaced.
   ],
-
-  // Self-hosted OpenPanel (events.geoql.in), project `the-doctorreport`. The
-  // client id is set at runtime from runtimeConfig.public.openpanelClientId by
-  // app/plugins/0.analytics-guard.client.ts, which also disables the SDK in
-  // automation browsers.
-  openpanel: {
-    clientId: ANALYTICS.openpanelClientId,
-    apiUrl: 'https://events.geoql.in/api',
-    trackScreenViews: true,
-    trackOutgoingLinks: true,
-    trackAttributes: true,
-    proxy: false,
-  },
 
   css: ['~/assets/css/fonts.css', '~/assets/css/main.css'],
 
@@ -130,7 +122,12 @@ export default defineNuxtConfig({
       gtagId: ANALYTICS.gtagId,
       plausibleScriptId: ANALYTICS.plausibleScriptId,
       plausibleApiHost: ANALYTICS.plausibleApiHost,
-      openpanelClientId: ANALYTICS.openpanelClientId,
+      // Read by app/plugins/6.openpanel.client.ts: self-hosted OpenPanel
+      // (events.geoql.in), project `the-doctorreport`.
+      openpanel: {
+        clientId: ANALYTICS.openpanelClientId,
+        apiUrl: 'https://events.geoql.in/api',
+      },
     },
   },
 
@@ -220,9 +217,15 @@ export default defineNuxtConfig({
     experimental: {
       wasm: true,
     },
+    // No `lazy`: with @cf-wasm/og 0.8 the lazy proxy hands workerd a
+    // non-Module and /og/*.png fails (see vinayakkulkarni.dev's Nuxt 5 move).
     wasm: {
       esmImport: true,
-      lazy: true,
+    },
+    // @nuxt/content's D1 bootstrap route is served at runtime (the deploy
+    // migrates the database); prerendering it answers 404 on Nuxt 5.
+    prerender: {
+      ignore: ['/__nuxt_content/content/sql_dump.txt'],
     },
     rollupConfig: {
       output: {

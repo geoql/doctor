@@ -208,6 +208,14 @@ export async function buildKnipConfig(
       ? ['@nuxt/nitropack-server']
       : [];
 
+  // Nuxt 4 auto-imports types from `.d.ts` files in shared/types/; Nuxt 5
+  // skips `.d.ts` files when it scans shared/types/, so such a file is only
+  // live when something imports it.
+  const isNuxt5 = projectInfo.capabilities.has('nuxt:5');
+  const sharedTypesEntries = isNuxt5
+    ? ['shared/types/**/*.ts', '!shared/types/**/*.d.ts']
+    : ['shared/types/**/*.ts'];
+
   const frameworkEntry = isNuxt
     ? [
         'app/**/*.vue',
@@ -217,7 +225,7 @@ export async function buildKnipConfig(
         // Nuxt auto-imports shared/utils and shared/types into the app and
         // server, so files there have no explicit importer.
         'shared/utils/**/*.ts',
-        'shared/types/**/*.ts',
+        ...sharedTypesEntries,
         ...moduleConventionEntries({
           ...packageJson?.dependencies,
           ...packageJson?.devDependencies,

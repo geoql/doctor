@@ -16,7 +16,7 @@
 
 ## What is this?
 
-A pnpm monorepo of CLIs, oxlint + eslint plugins, and a language server that audit Vue 3 and Nuxt 4 apps for performance, correctness, security, and AI-agent anti-patterns. It does not scaffold or generate. It critiques the code your agent just wrote and gives it a deterministic 0-100 health score. The audit runs fully local and offline: same code in, same score out.
+A pnpm monorepo of CLIs, oxlint + eslint plugins, and a language server that audit Vue 3 and Nuxt 4/5 apps for performance, correctness, security, and AI-agent anti-patterns. It does not scaffold or generate. It critiques the code your agent just wrote and gives it a deterministic 0-100 health score. The audit runs fully local and offline: same code in, same score out.
 
 Full docs, rule reference, config, and scoring live at [docs.the-doctor.report](https://docs.the-doctor.report).
 
@@ -45,13 +45,13 @@ The CLI is the whole product and stays free. If you want the score tracked over 
 | Package                                                                  | Version                                                                                                                                 | Description                                                   |
 | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | [`@geoql/vue-doctor`](packages/vue-doctor)                               | [![npm](https://img.shields.io/npm/v/@geoql/vue-doctor)](https://www.npmjs.com/package/@geoql/vue-doctor)                               | CLI for Vue 3 projects                                        |
-| [`@geoql/nuxt-doctor`](packages/nuxt-doctor)                             | [![npm](https://img.shields.io/npm/v/@geoql/nuxt-doctor)](https://www.npmjs.com/package/@geoql/nuxt-doctor)                             | CLI for Nuxt 4 projects                                       |
+| [`@geoql/nuxt-doctor`](packages/nuxt-doctor)                             | [![npm](https://img.shields.io/npm/v/@geoql/nuxt-doctor)](https://www.npmjs.com/package/@geoql/nuxt-doctor)                             | CLI for Nuxt 4 and 5 projects                                 |
 | [`@geoql/doctor-core`](packages/doctor-core)                             | [![npm](https://img.shields.io/npm/v/@geoql/doctor-core)](https://www.npmjs.com/package/@geoql/doctor-core)                             | Audit engine: scoring, reporters, hybrid two-pass analysis    |
 | [`@geoql/doctor-rule-core`](packages/doctor-rule-core)                   | [![npm](https://img.shields.io/npm/v/@geoql/doctor-rule-core)](https://www.npmjs.com/package/@geoql/doctor-rule-core)                   | Linter-neutral rule cores shared by the oxlint/eslint plugins |
 | [`@geoql/oxlint-plugin-vue-doctor`](packages/oxlint-plugin-vue-doctor)   | [![npm](https://img.shields.io/npm/v/@geoql/oxlint-plugin-vue-doctor)](https://www.npmjs.com/package/@geoql/oxlint-plugin-vue-doctor)   | oxlint JS plugin: Vue 3 rules                                 |
-| [`@geoql/oxlint-plugin-nuxt-doctor`](packages/oxlint-plugin-nuxt-doctor) | [![npm](https://img.shields.io/npm/v/@geoql/oxlint-plugin-nuxt-doctor)](https://www.npmjs.com/package/@geoql/oxlint-plugin-nuxt-doctor) | oxlint JS plugin: Nuxt 4 rules                                |
+| [`@geoql/oxlint-plugin-nuxt-doctor`](packages/oxlint-plugin-nuxt-doctor) | [![npm](https://img.shields.io/npm/v/@geoql/oxlint-plugin-nuxt-doctor)](https://www.npmjs.com/package/@geoql/oxlint-plugin-nuxt-doctor) | oxlint JS plugin: Nuxt 4/5 rules                              |
 | [`@geoql/eslint-plugin-vue-doctor`](packages/eslint-plugin-vue-doctor)   | [![npm](https://img.shields.io/npm/v/@geoql/eslint-plugin-vue-doctor)](https://www.npmjs.com/package/@geoql/eslint-plugin-vue-doctor)   | ESLint flat-config plugin: Vue 3 rules                        |
-| [`@geoql/eslint-plugin-nuxt-doctor`](packages/eslint-plugin-nuxt-doctor) | [![npm](https://img.shields.io/npm/v/@geoql/eslint-plugin-nuxt-doctor)](https://www.npmjs.com/package/@geoql/eslint-plugin-nuxt-doctor) | ESLint flat-config plugin: Nuxt 4 rules                       |
+| [`@geoql/eslint-plugin-nuxt-doctor`](packages/eslint-plugin-nuxt-doctor) | [![npm](https://img.shields.io/npm/v/@geoql/eslint-plugin-nuxt-doctor)](https://www.npmjs.com/package/@geoql/eslint-plugin-nuxt-doctor) | ESLint flat-config plugin: Nuxt 4/5 rules                     |
 | [`@geoql/doctor-language-server`](packages/doctor-language-server)       | [![npm](https://img.shields.io/npm/v/@geoql/doctor-language-server)](https://www.npmjs.com/package/@geoql/doctor-language-server)       | LSP server for editor integration (npm-only)                  |
 
 The two CLIs ship at `1.2.2`. All nine packages publish to [npm](https://www.npmjs.com/org/geoql) with OIDC provenance; the eight library/plugin packages also publish to [JSR](https://jsr.io/@geoql) (the language server is npm-only — it is a stdio binary run via `npx`, with npm-only `vscode-*` deps).
@@ -62,7 +62,7 @@ The two CLIs ship at `1.2.2`. All nine packages publish to [npm](https://www.npm
 # Audit a Vue 3 project (npm)
 npx -y @geoql/vue-doctor
 
-# Audit a Nuxt 4 project (npm)
+# Audit a Nuxt 4 or 5 project (npm)
 npx -y @geoql/nuxt-doctor
 
 # Run from JSR (Deno)
@@ -80,11 +80,11 @@ geoql/doctor/
 │   ├── doctor-core/                  # @geoql/doctor-core — audit engine
 │   ├── doctor-rule-core/             # @geoql/doctor-rule-core — shared rule cores
 │   ├── vue-doctor/                   # @geoql/vue-doctor — Vue 3 CLI
-│   ├── nuxt-doctor/                  # @geoql/nuxt-doctor — Nuxt 4 CLI
+│   ├── nuxt-doctor/                  # @geoql/nuxt-doctor — Nuxt 4/5 CLI
 │   ├── oxlint-plugin-vue-doctor/     # Vue 3 oxlint rules
-│   ├── oxlint-plugin-nuxt-doctor/    # Nuxt 4 oxlint rules
+│   ├── oxlint-plugin-nuxt-doctor/    # Nuxt 4/5 oxlint rules
 │   ├── eslint-plugin-vue-doctor/     # Vue 3 eslint rules
-│   ├── eslint-plugin-nuxt-doctor/    # Nuxt 4 eslint rules
+│   ├── eslint-plugin-nuxt-doctor/    # Nuxt 4/5 eslint rules
 │   ├── doctor-language-server/       # LSP server (npm-only)
 │   ├── vscode-doctor/                # VS Code extension (not published to npm)
 │   └── benchmark/                    # perf workspace (not published)

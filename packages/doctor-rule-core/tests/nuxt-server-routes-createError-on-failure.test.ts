@@ -104,4 +104,21 @@ describe('server-routes/createError-on-failure', () => {
     );
     expect(reports).toEqual([]);
   });
+
+  it('fires on throw new Error() inside defineHandler (Nuxt 5 handler alias)', () => {
+    const reports = runRule(
+      rule,
+      `defineHandler(() => { throw new Error('oops'); });`,
+    );
+    expect(reports).toHaveLength(1);
+    expect(reports[0]!.message).toContain('createError');
+  });
+
+  it('does NOT fire on throw createError() inside defineHandler', () => {
+    const reports = runRule(
+      rule,
+      `defineHandler(() => { throw createError({ status: 404 }); });`,
+    );
+    expect(reports).toEqual([]);
+  });
 });

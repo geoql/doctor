@@ -73,6 +73,10 @@ describe('checkDeadCode — Nuxt convention and hook-run files', () => {
     expect(unusedFiles.some((f) => f.endsWith('shared/types/plans.ts'))).toBe(
       false,
     );
+    // Nuxt 5 no longer auto-imports `.d.ts` files from shared/types/ (#322).
+    expect(
+      unusedFiles.some((f) => f.endsWith('shared/types/legacy.d.ts')),
+    ).toBe(true);
     expect(unusedFiles.some((f) => f.endsWith('shared/utils/format.ts'))).toBe(
       false,
     );

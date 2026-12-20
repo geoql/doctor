@@ -1,3 +1,5 @@
+import { defineEventHandler } from 'h3';
+import { useRuntimeConfig } from 'nitropack/runtime';
 import { readDocSources } from '../utils/doc-sources';
 import { buildLlmsFullTxt, loadDocPages } from '../utils/llms';
 

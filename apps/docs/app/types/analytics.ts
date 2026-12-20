@@ -81,3 +81,11 @@ export interface AnalyticsHandles {
 export interface AnalyticsUserTraits {
   [key: string]: string | number | boolean | undefined;
 }
+
+/** The globals the gtag.js snippet reads and writes. */
+declare global {
+  interface Window {
+    dataLayer?: unknown[];
+    gtag?: (...args: unknown[]) => void;
+  }
+}

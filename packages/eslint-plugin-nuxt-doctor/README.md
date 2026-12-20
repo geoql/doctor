@@ -1,6 +1,6 @@
 # @geoql/eslint-plugin-nuxt-doctor
 
-ESLint **flat-config** plugin that flags Nuxt 4 anti-patterns, AI-slop, hydration
+ESLint **flat-config** plugin that flags Nuxt 4/5 anti-patterns, AI-slop, hydration
 traps, and server-route mistakes — the same detection logic that powers
 [`@geoql/oxlint-plugin-nuxt-doctor`](../oxlint-plugin-nuxt-doctor), exposed for
 teams whose lint pipeline is ESLint rather than oxlint.

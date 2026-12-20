@@ -421,3 +421,89 @@ describe('detectProject', () => {
     expect(caps(info.capabilities)).toEqual([]);
   });
 });
+
+describe('detectProject — Nuxt 5', () => {
+  async function nuxt5(files: Record<string, string>): Promise<string> {
+    return scaffold({
+      'node_modules/nuxt/package.json': JSON.stringify({
+        name: 'nuxt',
+        version: '5.0.0-alpha.0',
+      }),
+      ...files,
+    });
+  }
+
+  it('detects Nuxt 5 alpha and Nitro v3 when nitropack is not declared', async () => {
+    const dir = await nuxt5({
+      'package.json': JSON.stringify({
+        dependencies: {
+          nuxt: '5.0.0-alpha.0',
+          vue: '^3.5.48',
+          nitro: '3.0.261211-rc',
+        },
+      }),
+    });
+    const info = await detectProject(dir);
+    expect(info.nuxtVersion).toBe('5.0.0-alpha.0');
+    expect(info.nuxtCompatibilityVersion).toBe(4);
+    expect(info.capabilities.has('nuxt:5')).toBe(true);
+    expect(info.capabilities.has('nitro:3')).toBe(true);
+    expect(info.capabilities.has('nitro:2')).toBe(false);
+    expect(info.capabilities.has('auto-imports:nitro')).toBe(false);
+    expect(info.capabilities.has('nitro-legacy')).toBe(false);
+    expect(info.capabilities.has('nuxt:4')).toBe(true);
+    expect(info.capabilities.has('nuxt4')).toBe(true);
+  });
+
+  it('detects the Nitro v2 builder when nitropack is declared on Nuxt 5', async () => {
+    const dir = await nuxt5({
+      'package.json': JSON.stringify({
+        dependencies: {
+          nuxt: '5.0.0-alpha.0',
+          nitropack: '2.14.0',
+          '@nuxt/nitropack-server': '5.0.0-alpha.0',
+        },
+      }),
+    });
+    const info = await detectProject(dir);
+    expect(info.capabilities.has('nitro:2')).toBe(true);
+    expect(info.capabilities.has('nitro:3')).toBe(false);
+  });
+
+  it('emits auto-imports:nitro when experimental.nitroAutoImports is set', async () => {
+    const dir = await nuxt5({
+      'package.json': JSON.stringify({
+        dependencies: { nuxt: '5.0.0-alpha.0' },
+      }),
+      'nuxt.config.ts': `export default defineNuxtConfig({ experimental: { nitroAutoImports: true } });`,
+    });
+    const info = await detectProject(dir);
+    expect(info.capabilities.has('auto-imports:nitro')).toBe(true);
+    expect(info.capabilities.has('nitro-legacy')).toBe(false);
+    expect(info.capabilities.has('nitro:3')).toBe(true);
+  });
+
+  it('emits auto-imports:nitro and nitro-legacy when nitroLegacy is enabled', async () => {
+    const dir = await nuxt5({
+      'package.json': JSON.stringify({
+        dependencies: { nuxt: '5.0.0-alpha.0' },
+      }),
+      'nuxt.config.ts': `export default defineNuxtConfig({ nitroLegacy: true });`,
+    });
+    const info = await detectProject(dir);
+    expect(info.capabilities.has('auto-imports:nitro')).toBe(true);
+    expect(info.capabilities.has('nitro-legacy')).toBe(true);
+  });
+
+  it('does not emit Nuxt 5 capabilities for a Nuxt 4 project', async () => {
+    const dir = await scaffold({
+      'package.json': JSON.stringify({ dependencies: { nuxt: '^4.7.1' } }),
+    });
+    const info = await detectProject(dir);
+    expect(info.capabilities.has('nuxt:5')).toBe(false);
+    expect(info.capabilities.has('nitro:3')).toBe(false);
+    expect(info.capabilities.has('nitro:2')).toBe(false);
+    expect(info.capabilities.has('auto-imports:nitro')).toBe(false);
+    expect(info.capabilities.has('nitro-legacy')).toBe(false);
+  });
+});

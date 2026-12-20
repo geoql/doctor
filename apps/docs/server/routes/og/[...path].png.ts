@@ -1,3 +1,10 @@
+import {
+  createError,
+  defineEventHandler,
+  getQuery,
+  setResponseHeaders,
+} from 'h3';
+
 // Satori element helper — plain JS objects, no React.
 // Satori requires display:flex on divs with 2+ children and chokes on
 // children:[]. Builds a flat, null-filtered child list.
@@ -22,7 +29,7 @@ export default defineEventHandler(async (event) => {
   const title = (query.title as string) || 'the-doctor.report';
   const description =
     (query.description as string) ||
-    'Documentation for @geoql/doctor — a Vue 3 / Nuxt 4 code audit. Deterministic, offline, MIT.';
+    'Documentation for @geoql/doctor — a Vue 3 / Nuxt 4 and 5 code audit. Deterministic, offline, MIT.';
 
   const element = el(
     'div',
@@ -79,6 +86,9 @@ export default defineEventHandler(async (event) => {
         justifyContent: 'space-between',
         width: '100%',
         height: '100%',
+        // Satori (from @cf-wasm/og 0.8) sizes boxes as content-box, so the
+        // padding would push the footer past the right edge.
+        boxSizing: 'border-box',
         padding: '60px 64px',
         position: 'relative',
       },
@@ -158,14 +168,15 @@ export default defineEventHandler(async (event) => {
   );
 
   try {
-    const { ImageResponse, cache } = await import('@cf-wasm/og/workerd');
-    // Persist WASM/font assets across invocations on CF Pages; without this
-    // every request re-initializes Satori (slow + memory churn).
+    const { ImageResponse } = await import('@cf-wasm/og/workerd');
+    // Persist WASM/font assets across invocations on CF Workers; without this
+    // every request re-initializes Satori (slow + memory churn). @cf-wasm/og
+    // 0.8 takes the execution context per render (`executionCtx`).
     const ctx = event.context.cloudflare?.context;
-    if (ctx) cache.setExecutionContext(ctx);
     const response = await ImageResponse.async(element, {
       width: 1200,
       height: 630,
+      ...(ctx ? { executionCtx: ctx } : {}),
     });
 
     const buffer = await response.arrayBuffer();

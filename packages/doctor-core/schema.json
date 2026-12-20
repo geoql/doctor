@@ -345,6 +345,10 @@
           "type": "string",
           "enum": ["error", "warn", "info", "off"]
         },
+        "nuxt-doctor/nitro/removed-nuxt5-options": {
+          "type": "string",
+          "enum": ["error", "warn", "info", "off"]
+        },
         "nuxt-doctor/nitro/runtime-config-typed": {
           "type": "string",
           "enum": ["error", "warn", "info", "off"]
@@ -414,6 +418,22 @@
           "enum": ["error", "warn", "info", "off"]
         },
         "nuxt-doctor/server-routes/createError-on-failure": {
+          "type": "string",
+          "enum": ["error", "warn", "info", "off"]
+        },
+        "nuxt-doctor/server-routes/explicit-server-imports": {
+          "type": "string",
+          "enum": ["error", "warn", "info", "off"]
+        },
+        "nuxt-doctor/server-routes/no-runtime-config-event": {
+          "type": "string",
+          "enum": ["error", "warn", "info", "off"]
+        },
+        "nuxt-doctor/ai-slop/no-removed-nuxt5-apis": {
+          "type": "string",
+          "enum": ["error", "warn", "info", "off"]
+        },
+        "nuxt-doctor/data-fetching/no-fetch-params-option": {
           "type": "string",
           "enum": ["error", "warn", "info", "off"]
         },

@@ -1,4 +1,5 @@
 import { renderAgentPlaybook } from '@geoql/doctor-core/prompts';
+import { defineEventHandler } from 'h3';
 
 // Canonical agent playbook served as markdown. Returns a native Response —
 // h3 2.x `setResponseHeader` throws during prerender when
