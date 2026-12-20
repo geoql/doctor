@@ -107,6 +107,15 @@ describe('buildKnipConfig', () => {
     ]);
   });
 
+  it('appends doctorConfig.deadCodeEntries as knip entry points', async () => {
+    const config = await buildKnipConfig(nuxtProjectInfo, {
+      ...baseConfig,
+      deadCodeEntries: ['scripts/lib/live-cpu.ts', 'build/local-demo.ts'],
+    });
+    expect(config.entry).toContain('scripts/lib/live-cpu.ts');
+    expect(config.entry).toContain('build/local-demo.ts');
+  });
+
   it('includes doctor-core plugin packages in ignoreDependencies', async () => {
     const config = await buildKnipConfig(vueProjectInfo, baseConfig);
     expect(config.ignoreDependencies).toEqual([

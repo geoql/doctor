@@ -190,6 +190,7 @@ export async function loadDoctorConfig(
     source,
     configFile,
     ...(raw.fixExcludes ? { fixExcludes: raw.fixExcludes } : {}),
+    ...(raw.deadCodeEntries ? { deadCodeEntries: raw.deadCodeEntries } : {}),
     ...(raw.includeTestFiles !== undefined
       ? { includeTestFiles: raw.includeTestFiles }
       : {}),

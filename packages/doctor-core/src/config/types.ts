@@ -34,6 +34,7 @@ export interface ResolvedDoctorConfig {
   source: ConfigSource;
   configFile?: string;
   fixExcludes?: string[];
+  deadCodeEntries?: string[];
   includeTestFiles?: boolean;
   ignore?: DoctorIgnoreConfig;
   surfaces?: DoctorSurfacesConfig;

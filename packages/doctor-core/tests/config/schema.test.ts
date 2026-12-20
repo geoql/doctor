@@ -153,6 +153,11 @@ describe('buildJsonSchema', () => {
     expect(json.properties).toHaveProperty('$schema');
   });
 
+  it('declares deadCodeEntries', () => {
+    const json = buildJsonSchema();
+    expect(json.properties).toHaveProperty('deadCodeEntries');
+  });
+
   it('is a draft JSON Schema object', () => {
     const json = buildJsonSchema();
     expect(json).toMatchObject({ type: 'object' });

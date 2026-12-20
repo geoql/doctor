@@ -97,6 +97,7 @@ const BaseUserConfigSchema = z
       .optional(),
     extends: z.array(z.string()).optional(),
     fixExcludes: z.array(z.string()).optional(),
+    deadCodeEntries: z.array(z.string()).optional(),
     includeTestFiles: z.boolean().optional(),
     scope: z
       .enum(['full', 'files', 'changed', 'lines', 'contextual'], {

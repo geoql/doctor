@@ -70,6 +70,20 @@ describe('loadDoctorConfig', () => {
     expect(result.fixExcludes).toBeUndefined();
   });
 
+  it('resolves deadCodeEntries from a config file', async () => {
+    writeFileSync(
+      join(tmp, 'doctor.config.json'),
+      JSON.stringify({ deadCodeEntries: ['scripts/lib/live-cpu.ts'] }),
+    );
+    const result = await loadDoctorConfig(tmp);
+    expect(result.deadCodeEntries).toEqual(['scripts/lib/live-cpu.ts']);
+  });
+
+  it('leaves deadCodeEntries undefined when not declared', async () => {
+    const result = await loadDoctorConfig(tmp);
+    expect(result.deadCodeEntries).toBeUndefined();
+  });
+
   it('resolves includeTestFiles from a config file', async () => {
     writeFileSync(
       join(tmp, 'doctor.config.json'),
