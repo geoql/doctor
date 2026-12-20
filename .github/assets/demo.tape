@@ -60,7 +60,7 @@ Sleep 1s
 Show
 
 Sleep 400ms
-Type "npx @geoql/vue-doctor --format pretty --no-ci"
+Type "npx @geoql/vue-doctor --format pretty"
 Sleep 300ms
 Enter
 
