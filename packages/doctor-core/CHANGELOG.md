@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.14.0](https://github.com/geoql/doctor/compare/doctor-core-v1.13.2...doctor-core-v1.14.0) (2026-12-20)
+
+
+### Features
+
+* **core:** let config declare dead-code entry points ([6026220](https://github.com/geoql/doctor/commit/6026220be02a9a9baaae90778ec0412f866ff37a))
+* **core:** let config declare dead-code entry points ([b4b1629](https://github.com/geoql/doctor/commit/b4b162969b7efc742932cb6069a75f989ff2bbd6))
+
 ## [1.13.2](https://github.com/geoql/doctor/compare/doctor-core-v1.13.1...doctor-core-v1.13.2) (2026-12-20)
 
 
