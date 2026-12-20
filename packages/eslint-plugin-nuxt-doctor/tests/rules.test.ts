@@ -13,13 +13,27 @@ const tsRuleTester = new RuleTester({
   },
 });
 
-interface Fixture {
-  readonly valid: readonly { readonly code: string }[];
-  readonly invalid: readonly {
-    readonly code: string;
-    readonly errors: number;
-  }[];
+interface FixtureCase {
+  readonly code: string;
+  readonly output?: string;
+  readonly errors?: number;
+  readonly settings?: Record<string, unknown>;
+  readonly filename?: string;
 }
+
+interface Fixture {
+  readonly valid: readonly FixtureCase[];
+  readonly invalid: readonly FixtureCase[];
+}
+
+const NUXT5_SETTINGS = {
+  'vue-doctor': {
+    capabilities: ['nuxt:5', 'nitro:3', 'auto-imports:vue'],
+  },
+};
+const NUXT4_SETTINGS = {
+  'vue-doctor': { capabilities: ['nuxt:4', 'auto-imports:vue'] },
+};
 
 const NUXT_FIXTURES: Readonly<Record<string, Fixture>> = {
   'ai-slop/no-process-client-server': {
@@ -109,6 +123,75 @@ const NUXT_FIXTURES: Readonly<Record<string, Fixture>> = {
       },
     ],
   },
+  'server-routes/explicit-server-imports': {
+    valid: [
+      {
+        code: `import { defineHandler } from 'nuxt/server'; export default defineHandler(() => 1);`,
+        filename: 'server/api/ok.ts',
+        settings: NUXT5_SETTINGS,
+      },
+      {
+        code: `export default defineEventHandler(() => 1);`,
+        filename: 'server/api/nuxt4.ts',
+        settings: NUXT4_SETTINGS,
+      },
+    ],
+    invalid: [
+      {
+        code: `export default defineEventHandler(() => 1);`,
+        filename: 'server/api/missing.ts',
+        settings: NUXT5_SETTINGS,
+        errors: 1,
+      },
+    ],
+  },
+  'server-routes/no-runtime-config-event': {
+    valid: [
+      {
+        code: `useRuntimeConfig();`,
+        filename: 'server/api/config.ts',
+        settings: NUXT5_SETTINGS,
+      },
+    ],
+    invalid: [
+      {
+        code: `useRuntimeConfig(event);`,
+        filename: 'server/api/config.ts',
+        settings: NUXT5_SETTINGS,
+        errors: 1,
+      },
+    ],
+  },
+  'ai-slop/no-removed-nuxt5-apis': {
+    valid: [
+      {
+        code: `useHead({ title: 'x' });`,
+        settings: NUXT5_SETTINGS,
+      },
+    ],
+    invalid: [
+      {
+        code: `useServerHead({ title: 'x' });`,
+        settings: NUXT5_SETTINGS,
+        errors: 1,
+      },
+    ],
+  },
+  'data-fetching/no-fetch-params-option': {
+    valid: [
+      {
+        code: `useFetch('/api/search', { query: { q: 'nuxt' } });`,
+        settings: NUXT5_SETTINGS,
+      },
+    ],
+    invalid: [
+      {
+        code: `useFetch('/api/search', { params: { q: 'nuxt' } });`,
+        settings: NUXT5_SETTINGS,
+        errors: 1,
+      },
+    ],
+  },
   'hydration/no-document-in-setup': {
     valid: [{ code: `onMounted(() => { const t = document.title; });` }],
     invalid: [{ code: `const title = document.title;`, errors: 1 }],
@@ -138,8 +221,18 @@ describe('nuxt plugin rule coverage', () => {
     it(`${namespacedId} matches the fixture (valid + invalid)`, () => {
       const rule = plugin.rules[shortId]!;
       tsRuleTester.run(namespacedId, rule, {
-        valid: [...fixture.valid],
-        invalid: [...fixture.invalid],
+        valid: fixture.valid.map((c) => ({
+          code: c.code,
+          ...(c.settings ? { settings: c.settings } : {}),
+          ...(c.filename ? { filename: c.filename } : {}),
+        })),
+        invalid: fixture.invalid.map((c) => ({
+          code: c.code,
+          errors: c.errors,
+          ...(c.output ? { output: c.output } : {}),
+          ...(c.settings ? { settings: c.settings } : {}),
+          ...(c.filename ? { filename: c.filename } : {}),
+        })),
       });
     });
   }

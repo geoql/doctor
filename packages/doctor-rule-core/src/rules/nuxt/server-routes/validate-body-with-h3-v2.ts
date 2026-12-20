@@ -1,8 +1,8 @@
 import { defineRule } from '../../../define-rule.js';
 import type { AstNode, RuleContext } from '../../../types.js';
 
-const DOCS_URL = 'https://nuxt.com/docs/4.x/guide/data-fetching';
-const MESSAGE = `readBody() is the legacy H3 reader. In Nuxt 4 with h3 v2, use readValidatedBody to parse and validate the request body in one step. See ${DOCS_URL}`;
+const DOCS_URL = 'https://nuxt.com/docs/5.x/guide/data-fetching';
+const MESSAGE = `readBody() reads the request body without validation. Use readValidatedBody to parse and validate the request body in one step (on Nuxt 5 import it from 'nuxt/server'). See ${DOCS_URL}`;
 
 export const validateBodyWithH3V2 = defineRule({
   create(context: RuleContext) {

@@ -9,6 +9,7 @@ import { checkNuxtMajorCurrent } from './nuxt/post-checks/nuxt-major-current.js'
 import { checkOgImageViaSatori } from './nuxt/post-checks/og-image-via-satori.js';
 import { checkPresetDefinedForDeployTarget } from './nuxt/post-checks/preset-defined-for-deploy-target.js';
 import { checkRecommendedModulesInstalled } from './nuxt/post-checks/recommended-modules-installed.js';
+import { checkRemovedNuxt5Options } from './nuxt/post-checks/removed-nuxt5-options.js';
 import { checkRuntimeConfigTyped } from './nuxt/post-checks/runtime-config-typed.js';
 import type { NuxtPostCheckIssue } from './nuxt/post-checks/types.js';
 import { checkUsesAppDirectory } from './nuxt/post-checks/uses-app-directory.js';
@@ -33,6 +34,7 @@ export async function checkNuxtProject(
     checkRuntimeConfigTyped(projectInfo, nuxtConfig),
     Promise.resolve(checkLangOnHtml(projectInfo, nuxtConfig)),
     Promise.resolve(checkNitroCloudflarePreset(projectInfo)),
+    Promise.resolve(checkRemovedNuxt5Options(projectInfo, nuxtConfig)),
     checkOgImageViaSatori(projectInfo),
     checkNoNodeOnlyModules(projectInfo),
     checkNoSecretInPublicRuntimeConfig(projectInfo),

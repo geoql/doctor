@@ -2,7 +2,7 @@
 
 > Your agent writes bad Nuxt. This catches it.
 
-CLI auditor for Nuxt 4 apps. It runs the same hybrid scan as [`@geoql/vue-doctor`](../vue-doctor) — a template-AST pass over `@vue/compiler-sfc` plus a script pass through `oxlint` — and layers Nuxt-specific checks (hydration, server routes, Nitro, SEO, Cloudflare, data-fetching) on top, then merges everything into a deterministic 0–100 score. Built for catching the SSR and auto-import mistakes coding agents leave behind.
+CLI auditor for Nuxt 4 and 5 apps. It runs the same hybrid scan as [`@geoql/vue-doctor`](../vue-doctor) — a template-AST pass over `@vue/compiler-sfc` plus a script pass through `oxlint` — and layers Nuxt-specific checks (hydration, server routes, Nitro, SEO, Cloudflare, data-fetching) on top, then merges everything into a deterministic 0–100 score. Built for catching the SSR and auto-import mistakes coding agents leave behind.
 
 ## Install
 
@@ -101,7 +101,7 @@ nuxt-doctor inspect --json
 
 ## Scope
 
-Nuxt 4 only: the `app/` directory layout with `compatibilityVersion: 4`. For a plain Vue 3 project, use [`@geoql/vue-doctor`](../vue-doctor).
+Nuxt 4 and 5: the `app/` directory layout (Nuxt 5 is detected through the `nuxt:5` capability and enables the Nuxt 5 migration rules). For a plain Vue 3 project, use [`@geoql/vue-doctor`](../vue-doctor).
 
 ## Architecture
 

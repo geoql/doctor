@@ -33,6 +33,10 @@ export { noDocumentInSetup } from './rules/nuxt/hydration/no-document-in-setup.j
 export { createErrorOnFailure } from './rules/nuxt/server-routes/createError-on-failure.js';
 export { defineEventHandlerTyped } from './rules/nuxt/server-routes/defineEventHandler-typed.js';
 export { validateBodyWithH3V2 } from './rules/nuxt/server-routes/validate-body-with-h3-v2.js';
+export { explicitServerImports } from './rules/nuxt/server-routes/explicit-server-imports.js';
+export { noRuntimeConfigEvent } from './rules/nuxt/server-routes/no-runtime-config-event.js';
+export { noRemovedNuxt5Apis } from './rules/nuxt/ai-slop/no-removed-nuxt5-apis.js';
+export { noFetchParamsOption } from './rules/nuxt/data-fetching/no-fetch-params-option.js';
 export { useAsyncDataKeyRequiredInLoop } from './rules/nuxt/data-fetching/useAsyncData-key-required-in-loop.js';
 export { noExplicitImportsOfAutoImported } from './rules/nuxt/ai-slop/no-explicit-imports-of-auto-imported.js';
 export { noFetchInSetup } from './rules/nuxt/ai-slop/no-fetch-in-setup.js';

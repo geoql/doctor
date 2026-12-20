@@ -7,15 +7,15 @@
 
 ## Project Overview
 
-**`@geoql/doctor`** is a pnpm monorepo (9 published packages, plus a private VS Code extension, a private benchmark workspace, and the `apps/docs` site) of CLI tools, linter plugins, and an LSP server that **audit Vue 3 + Nuxt 4 codebases** for performance, correctness, security, and AI-agent anti-patterns. It does NOT generate, scaffold, or render — it _critiques_ the code your agent just wrote.
+**`@geoql/doctor`** is a pnpm monorepo (9 published packages, plus a private VS Code extension, a private benchmark workspace, and the `apps/docs` site) of CLI tools, linter plugins, and an LSP server that **audit Vue 3 + Nuxt 4/5 codebases** for performance, correctness, security, and AI-agent anti-patterns. It does NOT generate, scaffold, or render — it _critiques_ the code your agent just wrote.
 
 | Package                              | Type             | Purpose                                                                                                                                                                          |
 | ------------------------------------ | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/doctor-core`               | library          | Audit engine: scoring, reporters, hybrid two-pass (template AST via `@vue/compiler-sfc` + `oxlint` subprocess). Depends on both oxlint plugins as `workspace:*` / `workspace:^`. |
 | `packages/oxlint-plugin-vue-doctor`  | oxlint JS plugin | Vue 3 anti-patterns (reactivity leaks, AI-slop, composition errors, perf). Loaded via oxlint's `jsPlugins`.                                                                      |
-| `packages/oxlint-plugin-nuxt-doctor` | oxlint JS plugin | Nuxt 4 anti-patterns (hydration traps, server-route mistakes, AI-slop). Pairs with the Vue plugin.                                                                               |
+| `packages/oxlint-plugin-nuxt-doctor` | oxlint JS plugin | Nuxt 4/5 anti-patterns (hydration traps, server-route mistakes, AI-slop). Pairs with the Vue plugin.                                                                             |
 | `packages/vue-doctor`                | CLI              | `npx -y @geoql/vue-doctor` — runs `doctor-core` over a Vue 3 project.                                                                                                            |
-| `packages/nuxt-doctor`               | CLI              | `npx -y @geoql/nuxt-doctor` — runs `doctor-core` over a Nuxt 4 project.                                                                                                          |
+| `packages/nuxt-doctor`               | CLI              | `npx -y @geoql/nuxt-doctor` — runs `doctor-core` over a Nuxt 4/5 project.                                                                                                        |
 | `packages/doctor-rule-core`          | library          | Linter-neutral rule cores (ESTree/JS-AST only) shared by the oxlint and ESLint plugins.                                                                                          |
 | `packages/eslint-plugin-vue-doctor`  | ESLint plugin    | Flat-config ESLint plugin for Vue 3, built on the same rule cores as the oxlint Vue plugin.                                                                                      |
 | `packages/eslint-plugin-nuxt-doctor` | ESLint plugin    | Flat-config ESLint plugin for Nuxt 4, built on the same rule cores as the oxlint Nuxt plugin.                                                                                    |
@@ -24,7 +24,7 @@
 | `packages/benchmark`                 | benchmark        | Private. Measures doctor against eslint-plugin-vue. Excluded from the coverage gate.                                                                                             |
 | `apps/docs`                          | Nuxt site        | Private. docs.the-doctor.report.                                                                                                                                                 |
 
-**Scope is deliberately narrow:** Vue 3 only, Nuxt 4 only (`compatibilityVersion: 4`, `app/` dir). There is no Nuxt 3 support, no Vue 2 support, and **no compatibility shims** — do not add them.
+**Scope is deliberately narrow:** Vue 3 only, Nuxt 4 and 5 only (`app/` dir). There is no Nuxt 3 support, no Vue 2 support, and **no compatibility shims** — do not add them. Nuxt 5 is detected as the `nuxt:5` capability (with `nitro:2`/`nitro:3`, `auto-imports:nitro`, `nitro-legacy`); Nuxt 5-only rules gate on `capabilitiesOf(context)` so Nuxt 4 projects never see them.
 
 The author of this repo is also the primary downstream consumer; correctness > coverage > ergonomics.
 

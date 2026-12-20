@@ -1,6 +1,6 @@
 # `@geoql/oxlint-plugin-nuxt-doctor`
 
-> oxlint JS plugin holding the Nuxt 4 script-level rules that [`@geoql/doctor-core`](../doctor-core) runs.
+> oxlint JS plugin holding the Nuxt 4/5 script-level rules that [`@geoql/doctor-core`](../doctor-core) runs.
 
 This package is a rule pack, not a tool. It's the Nuxt half of the script pass: oxlint JS-plugin rules that fire against the `<script>` / `<script setup>` ESTree oxlint extracts from `.vue` files and server handlers. `doctor-core` generates the `.oxlintrc.json` that loads this plugin alongside `@geoql/oxlint-plugin-vue-doctor` and wires it in automatically, so **you don't install or configure it directly**. Run [`@geoql/nuxt-doctor`](../nuxt-doctor) and these rules come along for free.
 
@@ -27,7 +27,7 @@ Published on [npm](https://www.npmjs.com/package/@geoql/oxlint-plugin-nuxt-docto
 
 ## Scope
 
-Nuxt 4 only (the `app/` directory layout with `compatibilityVersion: 4`). Severity levels are `error | warn | info`.
+Nuxt 4 and 5 (the `app/` directory layout). Nuxt 5-only rules read the `nuxt:5` capability from `settings['vue-doctor'].capabilities`. Severity levels are `error | warn | info`.
 
 ## Architecture
 

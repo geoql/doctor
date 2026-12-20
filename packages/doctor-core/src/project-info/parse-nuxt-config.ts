@@ -10,7 +10,25 @@ export interface NuxtConfigInfo {
   importsAutoImport?: boolean;
   hasRuntimeConfig?: boolean;
   htmlLang?: string;
+  /** `nitroLegacy` is set (boolean true or an options object). */
+  nitroLegacy?: boolean;
+  /** `experimental.nitroAutoImports: true` restores server auto-imports. */
+  nitroAutoImports?: boolean;
+  /** Dotted paths of config options removed in Nuxt 5. */
+  removedNuxt5Options?: string[];
 }
+
+const REMOVED_EXPERIMENTAL_OPTIONS = new Set([
+  'externalVue',
+  'serverAppConfig',
+  'normalizeComponentNames',
+  'viteEnvironmentApi',
+  'routeTypedFetch',
+  'renderJsonPayloads',
+  'inlineErrorRendering',
+]);
+
+const REMOVED_APP_OPTIONS = new Set(['rootId', 'teleportId']);
 
 interface AstNode {
   type: string;
@@ -105,6 +123,58 @@ function readCompatibility(value: AstNode): number | undefined {
     : undefined;
 }
 
+function readTrueBoolean(value: AstNode): boolean | undefined {
+  return value.type === 'Literal' && value.value === true ? true : undefined;
+}
+
+function readNitroLegacy(value: AstNode): boolean {
+  if (value.type === 'ObjectExpression') return true;
+  return value.type === 'Literal' && value.value === true;
+}
+
+function stringKey(prop: AstNode): string | undefined {
+  const key = prop.key as AstNode;
+  if (key.type === 'Identifier') return key.name as string;
+  return stringLiteral(key);
+}
+
+function collectRemovedNuxt5Options(
+  config: AstNode,
+  key: string,
+  value: AstNode,
+  out: string[],
+): void {
+  if (key === 'generate') {
+    out.push('generate');
+    return;
+  }
+  if (key === 'experimental' && value.type === 'ObjectExpression') {
+    for (const [name] of objectEntries(value)) {
+      if (REMOVED_EXPERIMENTAL_OPTIONS.has(name)) {
+        out.push(`experimental.${name}`);
+      }
+    }
+    return;
+  }
+  if (key === 'app' && value.type === 'ObjectExpression') {
+    for (const [name] of objectEntries(value)) {
+      if (REMOVED_APP_OPTIONS.has(name)) out.push(`app.${name}`);
+    }
+    return;
+  }
+  if (key === 'routeRules' && value.type === 'ObjectExpression') {
+    for (const prop of value.properties as AstNode[]) {
+      if (prop.type !== 'Property') continue;
+      const pattern = stringKey(prop);
+      const rule = prop.value as AstNode;
+      if (pattern === undefined || rule.type !== 'ObjectExpression') continue;
+      if (findEntry(rule, 'experimentalNoScripts') !== undefined) {
+        out.push(`routeRules['${pattern}'].experimentalNoScripts`);
+      }
+    }
+  }
+}
+
 function readHtmlLang(value: AstNode): string | undefined {
   if (value.type !== 'ObjectExpression') return undefined;
   const head = findEntry(value, 'head');
@@ -174,6 +244,7 @@ export async function parseNuxtConfig(
   const info: NuxtConfigInfo = {};
   const config = extractConfigObject(source);
   if (!config) return info;
+  const removedNuxt5Options: string[] = [];
 
   for (const [key, value] of objectEntries(config)) {
     if (key === 'compatibilityVersion') {
@@ -196,7 +267,20 @@ export async function parseNuxtConfig(
     } else if (key === 'app') {
       const lang = readHtmlLang(value);
       if (lang !== undefined) info.htmlLang = lang;
+    } else if (key === 'nitroLegacy') {
+      if (readNitroLegacy(value)) info.nitroLegacy = true;
+    } else if (key === 'experimental') {
+      if (value.type === 'ObjectExpression') {
+        const nitroAutoImports = findEntry(value, 'nitroAutoImports');
+        if (nitroAutoImports && readTrueBoolean(nitroAutoImports)) {
+          info.nitroAutoImports = true;
+        }
+      }
     }
+    collectRemovedNuxt5Options(config, key, value, removedNuxt5Options);
+  }
+  if (removedNuxt5Options.length > 0) {
+    info.removedNuxt5Options = removedNuxt5Options;
   }
   return info;
 }

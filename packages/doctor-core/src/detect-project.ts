@@ -34,6 +34,9 @@ interface DetectionInput {
   monorepoKind: MonorepoKind;
   hasWrangler: boolean;
   isNuxtMajor4: boolean;
+  hasNitropack: boolean;
+  nitroLegacy: boolean;
+  nitroAutoImports: boolean;
   hasNuxtConfig: boolean;
   hasAppDir: boolean;
   hasServerDir: boolean;
@@ -74,6 +77,17 @@ function buildCapabilities(input: DetectionInput): Set<Capability> {
   if (input.nuxtVersion && gte(input.nuxtVersion, '4.4.0'))
     caps.add('nuxt:4.4');
   if (input.isNuxtMajor4) caps.add('nuxt4');
+
+  if (input.nuxtVersion && major(input.nuxtVersion) >= 5) {
+    caps.add('nuxt:5');
+    // Nuxt 5 picks the Nitro major from the declared runtime package:
+    // `nitropack` stays on Nitro v2, anything else (or nothing) is Nitro v3.
+    caps.add(input.hasNitropack ? 'nitro:2' : 'nitro:3');
+    if (input.nitroAutoImports || input.nitroLegacy) {
+      caps.add('auto-imports:nitro');
+    }
+    if (input.nitroLegacy) caps.add('nitro-legacy');
+  }
 
   if (input.hasNuxtConfig) caps.add('nuxt-config');
   if (input.hasAppDir) caps.add('app-dir');
@@ -128,6 +142,8 @@ export async function detectProject(
   const nuxtConfig =
     framework === 'nuxt' ? await parseNuxtConfig(rootDirectory) : null;
   const nitroPreset = nuxtConfig?.nitroPreset ?? null;
+  const nitroLegacy = nuxtConfig?.nitroLegacy === true;
+  const nitroAutoImports = nuxtConfig?.nitroAutoImports === true;
   const nuxtCompatibilityVersion = resolveCompatibility(
     nuxtVersion,
     nuxtConfig?.compatibilityVersion,
@@ -182,6 +198,9 @@ export async function detectProject(
     monorepoKind,
     hasWrangler: hasWranglerConfig,
     isNuxtMajor4,
+    hasNitropack: hasDependency(pkg, 'nitropack'),
+    nitroLegacy,
+    nitroAutoImports,
     hasNuxtConfig: nuxtConfigPath !== null,
     hasAppDir,
     hasServerDir,

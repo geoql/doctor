@@ -83,6 +83,28 @@ describe('buildKnipConfig', () => {
     expect(config.compilers).toEqual({ nuxt: true });
   });
 
+  it('drops shared/types .d.ts files from entries on Nuxt 5, where they are no longer auto-imported', async () => {
+    const nuxt5: ProjectInfo = {
+      ...nuxtProjectInfo,
+      nuxtVersion: '5.0.0-alpha.0',
+      capabilities: new Set([
+        ...nuxtProjectInfo.capabilities,
+        'nuxt:5',
+        'nitro:3',
+      ]),
+    };
+    const config = await buildKnipConfig(nuxt5, baseConfig);
+    expect(config.entry).toEqual([
+      'app/**/*.vue',
+      'app/**/*.ts',
+      'server/**/*.ts',
+      'nuxt.config.{ts,js,mjs}',
+      'shared/utils/**/*.ts',
+      'shared/types/**/*.ts',
+      '!shared/types/**/*.d.ts',
+    ]);
+  });
+
   it('sets cwd to projectInfo.rootDirectory', async () => {
     const config = await buildKnipConfig(vueProjectInfo, baseConfig);
     expect(config.cwd).toBe('/project/vue-app');

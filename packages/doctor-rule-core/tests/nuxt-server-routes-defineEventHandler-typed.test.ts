@@ -5,6 +5,23 @@ import { runRule } from './run-rule.js';
 const rule = defineEventHandlerTyped;
 
 describe('server-routes/defineEventHandler-typed', () => {
+  it('fires when defineHandler has no type and event param has no annotation', () => {
+    const reports = runRule(
+      rule,
+      `defineHandler((event) => { return event; });`,
+    );
+    expect(reports).toHaveLength(1);
+    expect(reports[0]!.message).toContain('H3Event');
+  });
+
+  it('does NOT fire when defineHandler has a type argument', () => {
+    const reports = runRule(
+      rule,
+      `defineHandler<RequestEvent>((event) => { return event; });`,
+    );
+    expect(reports).toEqual([]);
+  });
+
   it('fires when defineEventHandler has no type and event param has no annotation', () => {
     const reports = runRule(
       rule,
