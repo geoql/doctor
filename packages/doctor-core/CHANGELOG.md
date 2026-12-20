@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.13.2](https://github.com/geoql/doctor/compare/doctor-core-v1.13.1...doctor-core-v1.13.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* **core:** gate the exit code on the score threshold ([9bcd950](https://github.com/geoql/doctor/commit/9bcd95072f7950b8197943a1fcc9c01aa80fe0f7))
+* **core:** gate the exit code on the score threshold ([f4509be](https://github.com/geoql/doctor/commit/f4509be24e9218afc5a0301bd49850410d02cd0d))
+* **core:** keep Nuxt shared auto-imports and Nitro builder out of dead-code ([4427a56](https://github.com/geoql/doctor/commit/4427a5686d602669bebce1741920eecd2f15512a))
+* **core:** keep Nuxt shared auto-imports and Nitro builder out of dead-code ([e6fcc70](https://github.com/geoql/doctor/commit/e6fcc701a75421b5486f28a8c33b3c0e37350c5f))
+
 ## [1.13.1](https://github.com/geoql/doctor/compare/doctor-core-v1.13.0...doctor-core-v1.13.1) (2026-12-13)
 
 
