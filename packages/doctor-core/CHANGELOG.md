@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.15.2](https://github.com/geoql/doctor/compare/doctor-core-v1.15.1...doctor-core-v1.15.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* **core:** ignore tab bars and loading placeholders in feature-card grid rule ([#466](https://github.com/geoql/doctor/issues/466)) ([191f725](https://github.com/geoql/doctor/commit/191f725b0f64af8bac8cc4512a5d203d4948b7b9))
+
 ## [1.15.1](https://github.com/geoql/doctor/compare/doctor-core-v1.15.0...doctor-core-v1.15.1) (2026-12-20)
 
 
