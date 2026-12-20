@@ -49,6 +49,14 @@ minimumReleaseAgeExclude:
 overrides:
   vite@*: 'catalog:'
   vitest@*: 'catalog:'
+  # One @nuxt/kit: modules that pin kit 4 otherwise skip their Nitro plugins
+  # on Nuxt 5 (NUXT_B8024). The docs app is the only Nuxt consumer.
+  '@nuxt/kit': 5.0.0-alpha.0
+  # nitropack 2.14 ships unwasm 0.5, whose parser rejects the SIMD opcodes in
+  # @cf-wasm/og 0.8's wasm, so /og/*.png 500s. unwasm 0.6 parses them.
+  'nitropack>unwasm': 0.6.4
+patchedDependencies:
+  '@nuxt/content@3.17.0': patches/@nuxt__content@3.17.0.patch
 catalog:
   # typescript is held at 6.0.3 (latest 7.0.2): TypeScript 7.x removes the JS API
   # that vue-tsc / @volar and typescript-eslint compile against.
