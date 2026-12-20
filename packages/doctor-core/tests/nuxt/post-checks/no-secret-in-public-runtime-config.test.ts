@@ -185,6 +185,171 @@ describe('checkNoSecretInPublicRuntimeConfig', () => {
     expect(issues).toEqual([]);
   });
 
+  it('does not flag Paddle client-side tokens (public by design)', async () => {
+    const dir = await fixture({
+      'nuxt.config.ts': `const SANDBOX = 'test_fake1234567890ab'
+export default defineNuxtConfig({
+  runtimeConfig: {
+    public: {
+      paddleClientTokenLive: process.env.NUXT_PUBLIC_PADDLE_CLIENT_TOKEN_LIVE || '',
+      paddleClientTokenSandbox: process.env.NUXT_PUBLIC_PADDLE_CLIENT_TOKEN_SANDBOX || SANDBOX,
+      paddleClientToken: 'live_fake1234567890ab',
+    },
+  },
+})`,
+    });
+    const issues = await checkNoSecretInPublicRuntimeConfig(
+      makeNuxtProject({
+        rootDirectory: dir,
+        packageJsonPath: join(dir, 'package.json'),
+      }),
+    );
+    expect(issues).toEqual([]);
+  });
+
+  it('does not flag a Stripe publishable key (pk_ prefix)', async () => {
+    const dir = await fixture({
+      'nuxt.config.ts': `export default defineNuxtConfig({
+  runtimeConfig: {
+    public: {
+      stripeApiKey: 'pk_live_FAKE',
+      stripeTestToken: 'pk_test_FAKE',
+    },
+  },
+})`,
+    });
+    const issues = await checkNoSecretInPublicRuntimeConfig(
+      makeNuxtProject({
+        rootDirectory: dir,
+        packageJsonPath: join(dir, 'package.json'),
+      }),
+    );
+    expect(issues).toEqual([]);
+  });
+
+  it('still flags a Stripe secret key (sk_ prefix) in the public block', async () => {
+    const dir = await fixture({
+      'nuxt.config.ts': `export default defineNuxtConfig({
+  runtimeConfig: {
+    public: {
+      stripeApiKey: 'sk_live_FAKE',
+    },
+  },
+})`,
+    });
+    const issues = await checkNoSecretInPublicRuntimeConfig(
+      makeNuxtProject({
+        rootDirectory: dir,
+        packageJsonPath: join(dir, 'package.json'),
+      }),
+    );
+    expect(issues).toHaveLength(1);
+    expect(issues[0]!.message).toContain('stripeApiKey');
+  });
+
+  it('still flags a Paddle API key hidden behind a client-token name', async () => {
+    const dir = await fixture({
+      'nuxt.config.ts': `export default defineNuxtConfig({
+  runtimeConfig: {
+    public: {
+      paddleClientTokenLive: 'pdl_live_apikey_fake',
+    },
+  },
+})`,
+    });
+    const issues = await checkNoSecretInPublicRuntimeConfig(
+      makeNuxtProject({
+        rootDirectory: dir,
+        packageJsonPath: join(dir, 'package.json'),
+      }),
+    );
+    expect(issues).toHaveLength(1);
+    expect(issues[0]!.message).toContain('paddleClientTokenLive');
+  });
+
+  it('still flags a Paddle API token name that is not the client token', async () => {
+    const dir = await fixture({
+      'nuxt.config.ts': `export default defineNuxtConfig({
+  runtimeConfig: {
+    public: {
+      paddleApiToken: process.env.PADDLE_API_TOKEN,
+    },
+  },
+})`,
+    });
+    const issues = await checkNoSecretInPublicRuntimeConfig(
+      makeNuxtProject({
+        rootDirectory: dir,
+        packageJsonPath: join(dir, 'package.json'),
+      }),
+    );
+    expect(issues).toHaveLength(1);
+    expect(issues[0]!.message).toContain('paddleApiToken');
+  });
+
+  it('does not flag a documented public token wrapped in a type assertion or non-null assertion', async () => {
+    const dir = await fixture({
+      'nuxt.config.ts': `export default defineNuxtConfig({
+  runtimeConfig: {
+    public: {
+      paddleClientToken: 'live_fake1234567890ab' as const,
+      stripeApiKey: 'pk_test_FAKE'!,
+    },
+  },
+})`,
+    });
+    const issues = await checkNoSecretInPublicRuntimeConfig(
+      makeNuxtProject({
+        rootDirectory: dir,
+        packageJsonPath: join(dir, 'package.json'),
+      }),
+    );
+    expect(issues).toEqual([]);
+  });
+
+  it('still flags a non-string literal under a secret-named key', async () => {
+    const dir = await fixture({
+      'nuxt.config.ts': `export default defineNuxtConfig({
+  runtimeConfig: {
+    public: {
+      apiToken: 42,
+    },
+  },
+})`,
+    });
+    const issues = await checkNoSecretInPublicRuntimeConfig(
+      makeNuxtProject({
+        rootDirectory: dir,
+        packageJsonPath: join(dir, 'package.json'),
+      }),
+    );
+    expect(issues).toHaveLength(1);
+    expect(issues[0]!.message).toContain('apiToken');
+  });
+
+  it('still flags a public-token-named key with a non-documented value shape', async () => {
+    const dir = await fixture({
+      'nuxt.config.ts': `export default defineNuxtConfig({
+  runtimeConfig: {
+    public: {
+      paddleClientTokenLive: 'not-a-paddle-token',
+      stripeApiKey: 'live_not_a_stripe_key',
+    },
+  },
+})`,
+    });
+    const issues = await checkNoSecretInPublicRuntimeConfig(
+      makeNuxtProject({
+        rootDirectory: dir,
+        packageJsonPath: join(dir, 'package.json'),
+      }),
+    );
+    expect(issues.map((issue) => issue.message)).toEqual([
+      expect.stringContaining('paddleClientTokenLive'),
+      expect.stringContaining('stripeApiKey'),
+    ]);
+  });
+
   it('skips spread elements and computed keys in the public block', async () => {
     const dir = await fixture({
       'nuxt.config.ts': `export default defineNuxtConfig({
