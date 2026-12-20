@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/geoql/doctor/compare/oxlint-plugin-nuxt-doctor-v1.3.0...oxlint-plugin-nuxt-doctor-v1.3.1) (2026-12-20)
+
+
+### Documentation
+
+* include Nuxt 5 in supported-version claims ([#464](https://github.com/geoql/doctor/issues/464)) ([c957bbf](https://github.com/geoql/doctor/commit/c957bbfbcd90a4b728a9a851a5be9105569c85e5))
+
 ## [1.3.0](https://github.com/geoql/doctor/compare/oxlint-plugin-nuxt-doctor-v1.2.8...oxlint-plugin-nuxt-doctor-v1.3.0) (2026-12-20)
 
 

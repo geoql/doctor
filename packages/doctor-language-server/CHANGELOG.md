@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.29](https://github.com/geoql/doctor/compare/doctor-language-server-v0.1.28...doctor-language-server-v0.1.29) (2026-12-20)
+
+
+### Documentation
+
+* include Nuxt 5 in supported-version claims ([#464](https://github.com/geoql/doctor/issues/464)) ([c957bbf](https://github.com/geoql/doctor/commit/c957bbfbcd90a4b728a9a851a5be9105569c85e5))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @geoql/doctor-core bumped to 1.15.1
+
 ## [0.1.28](https://github.com/geoql/doctor/compare/doctor-language-server-v0.1.27...doctor-language-server-v0.1.28) (2026-12-20)
 
 
