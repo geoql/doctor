@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.26](https://github.com/geoql/doctor/compare/doctor-language-server-v0.1.25...doctor-language-server-v0.1.26) (2026-12-20)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @geoql/doctor-core bumped to 1.13.2
+
 ## [0.1.25](https://github.com/geoql/doctor/compare/doctor-language-server-v0.1.24...doctor-language-server-v0.1.25) (2026-12-13)
 
 

@@ -1,11 +1,11 @@
 {
-  "packages/doctor-core": "1.13.1",
+  "packages/doctor-core": "1.13.2",
   "packages/doctor-rule-core": "1.5.3",
-  "packages/doctor-language-server": "0.1.25",
+  "packages/doctor-language-server": "0.1.26",
   "packages/oxlint-plugin-vue-doctor": "1.4.7",
   "packages/oxlint-plugin-nuxt-doctor": "1.2.8",
-  "packages/eslint-plugin-vue-doctor": "1.2.16",
-  "packages/eslint-plugin-nuxt-doctor": "1.2.16",
-  "packages/nuxt-doctor": "1.14.1",
-  "packages/vue-doctor": "1.13.1"
+  "packages/eslint-plugin-vue-doctor": "1.2.17",
+  "packages/eslint-plugin-nuxt-doctor": "1.2.17",
+  "packages/nuxt-doctor": "1.14.2",
+  "packages/vue-doctor": "1.13.2"
 }
