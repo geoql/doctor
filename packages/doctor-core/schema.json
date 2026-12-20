@@ -45,6 +45,12 @@
         "type": "string"
       }
     },
+    "deadCodeEntries": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "includeTestFiles": {
       "type": "boolean"
     },

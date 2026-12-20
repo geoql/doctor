@@ -234,6 +234,7 @@ export async function buildKnipConfig(
   const entry = [
     ...frameworkEntry,
     ...(await hookScriptEntries(projectInfo.rootDirectory)),
+    ...(doctorConfig.deadCodeEntries ?? []),
   ];
 
   const catalogDependencies = await resolveCatalogDependencies(
