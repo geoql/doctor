@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.4.8](https://github.com/geoql/doctor/compare/oxlint-plugin-vue-doctor-v1.4.7...oxlint-plugin-vue-doctor-v1.4.8) (2026-12-20)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @geoql/doctor-rule-core bumped to 1.6.0
+
 ## [1.4.7](https://github.com/geoql/doctor/compare/oxlint-plugin-vue-doctor-v1.4.6...oxlint-plugin-vue-doctor-v1.4.7) (2026-12-13)
 
 

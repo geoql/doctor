@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.3.0](https://github.com/geoql/doctor/compare/eslint-plugin-nuxt-doctor-v1.2.18...eslint-plugin-nuxt-doctor-v1.3.0) (2026-12-20)
+
+
+### Features
+
+* **nuxt-plugin:** support Nuxt 5 and move the docs app to Nuxt 5 alpha ([#459](https://github.com/geoql/doctor/issues/459)) ([31b5f49](https://github.com/geoql/doctor/commit/31b5f4988380eaf5bd9aa307dc557521e3bb537c))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @geoql/doctor-rule-core bumped to 1.6.0
+    * @geoql/eslint-plugin-vue-doctor bumped to 1.2.19
+  * devDependencies
+    * @geoql/doctor-core bumped to 1.15.0
+
 ## [1.2.18](https://github.com/geoql/doctor/compare/eslint-plugin-nuxt-doctor-v1.2.17...eslint-plugin-nuxt-doctor-v1.2.18) (2026-12-20)
 
 

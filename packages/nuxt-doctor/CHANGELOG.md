@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.15.0](https://github.com/geoql/doctor/compare/nuxt-doctor-v1.14.3...nuxt-doctor-v1.15.0) (2026-12-20)
+
+
+### Features
+
+* **nuxt-plugin:** support Nuxt 5 and move the docs app to Nuxt 5 alpha ([#459](https://github.com/geoql/doctor/issues/459)) ([31b5f49](https://github.com/geoql/doctor/commit/31b5f4988380eaf5bd9aa307dc557521e3bb537c))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @geoql/doctor-core bumped to 1.15.0
+    * @geoql/oxlint-plugin-nuxt-doctor bumped to 1.3.0
+    * @geoql/oxlint-plugin-vue-doctor bumped to 1.4.8
+
 ## [1.14.3](https://github.com/geoql/doctor/compare/nuxt-doctor-v1.14.2...nuxt-doctor-v1.14.3) (2026-12-20)
 
 

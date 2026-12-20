@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.15.0](https://github.com/geoql/doctor/compare/doctor-core-v1.14.0...doctor-core-v1.15.0) (2026-12-20)
+
+
+### Features
+
+* **nuxt-plugin:** support Nuxt 5 and move the docs app to Nuxt 5 alpha ([#459](https://github.com/geoql/doctor/issues/459)) ([31b5f49](https://github.com/geoql/doctor/commit/31b5f4988380eaf5bd9aa307dc557521e3bb537c))
+
+
+### Bug Fixes
+
+* **core:** stop flagging documented public tokens in runtimeConfig.public ([#462](https://github.com/geoql/doctor/issues/462)) ([707fd9a](https://github.com/geoql/doctor/commit/707fd9a34d3f7bd5383e7305fce1776445fac931))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @geoql/oxlint-plugin-nuxt-doctor bumped to 1.3.0
+    * @geoql/oxlint-plugin-vue-doctor bumped to 1.4.8
+
 ## [1.14.0](https://github.com/geoql/doctor/compare/doctor-core-v1.13.2...doctor-core-v1.14.0) (2026-12-20)
 
 
