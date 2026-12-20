@@ -1,7 +1,7 @@
 {
   "name": "@geoql/nuxt-doctor",
   "version": "1.0.0",
-  "description": "CLI auditor for Nuxt 4 apps. Detects anti-patterns, AI-slop, and best-practice violations.",
+  "description": "CLI auditor for Nuxt 4 and 5 apps. Detects anti-patterns, AI-slop, and best-practice violations.",
   "license": "MIT",
   "exports": {
     ".": "./src/index.ts"

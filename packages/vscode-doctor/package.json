@@ -3,7 +3,7 @@
   "displayName": "Doctor (Vue/Nuxt)",
   "version": "0.1.0",
   "private": true,
-  "description": "Doctor diagnostics for Vue 3 + Nuxt 4 codebases, in your editor.",
+  "description": "Doctor diagnostics for Vue 3 + Nuxt 4/5 codebases, in your editor.",
   "categories": [
     "Linters",
     "Programming Languages"

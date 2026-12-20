@@ -4,9 +4,9 @@ definePageMeta({ layout: 'default' });
 const version = useRuntimeConfig().public.version;
 
 usePageSeo({
-  title: 'the-doctor.report — Vue 3 / Nuxt 4 Code Audit',
+  title: 'the-doctor.report — Vue 3 / Nuxt 4/5 Code Audit',
   description:
-    'A pair of CLIs and oxlint plugins that audit Vue 3 + Nuxt 4 apps for performance, correctness, security, and AI-agent anti-patterns. Deterministic, offline, MIT.',
+    'A pair of CLIs and oxlint plugins that audit Vue 3 + Nuxt 4/5 apps for performance, correctness, security, and AI-agent anti-patterns. Deterministic, offline, MIT.',
   path: '/',
 });
 
@@ -21,7 +21,7 @@ const sections = [
     title: 'Rules',
     path: '/rules/vue',
     description:
-      'Vue 3 and Nuxt 4 rule catalogue — what each rule catches and why.',
+      'Vue 3 and Nuxt 4/5 rule catalogue — what each rule catches and why.',
   },
   {
     title: 'CLI reference',
@@ -63,7 +63,7 @@ const sections = [
       >
         Your agent writes bad Vue and Nuxt.
         <span class="text-ink">This catches it.</span>
-        A pair of CLIs and oxlint plugins that audit Vue 3 + Nuxt 4 apps for
+        A pair of CLIs and oxlint plugins that audit Vue 3 + Nuxt 4/5 apps for
         performance, correctness, security, and AI-agent anti-patterns.
       </p>
       <div

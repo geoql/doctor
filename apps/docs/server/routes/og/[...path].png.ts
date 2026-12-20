@@ -155,7 +155,7 @@ export default defineEventHandler(async (event) => {
               color: '#dc503c',
               fontWeight: 600,
             },
-            'Vue 3 · Nuxt 4 · oxlint · offline · MIT',
+            'Vue 3 · Nuxt 4/5 · oxlint · offline · MIT',
           ),
         ),
         el(

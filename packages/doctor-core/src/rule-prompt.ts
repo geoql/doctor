@@ -29,7 +29,7 @@ function whyThisMatters(doc: RuleDoc): string {
       ? 'It is an `error`-severity rule: a finding is a correctness, security, or hard-correctness defect that should block a clean audit.'
       : doc.severity === 'warn'
         ? 'It is a `warn`-severity rule: a finding is a likely bug, performance trap, or AI-slop pattern worth fixing before shipping.'
-        : 'It is an `info`-severity rule: a finding is an opt-in suggestion that nudges the code toward the idiomatic Vue 3 / Nuxt 4 pattern.';
+        : 'It is an `info`-severity rule: a finding is an opt-in suggestion that nudges the code toward the idiomatic Vue 3 / Nuxt 4/5 pattern.';
   return `\`${doc.id}\` is ${article(doc.severity)} ${doc.severity}-severity ${doc.category} rule from ${doc.source}. ${severityNote}\n\n${presetLine(doc)}`;
 }
 
@@ -100,7 +100,7 @@ export function renderAgentPlaybook(): string {
   return [
     '# Doctor Agent Playbook',
     '',
-    'You are an AI agent cleaning up `@geoql/doctor` findings in a Vue 3 / Nuxt 4',
+    'You are an AI agent cleaning up `@geoql/doctor` findings in a Vue 3 / Nuxt 4/5',
     'codebase. Doctor does not generate code — it critiques the code you just',
     'wrote. Follow this loop exactly.',
     '',
@@ -113,7 +113,7 @@ export function renderAgentPlaybook(): string {
     '',
     '## Pick the right CLI',
     '',
-    'Use `npx @geoql/nuxt-doctor` for a Nuxt 4 project (it runs the Vue passes',
+    'Use `npx @geoql/nuxt-doctor` for a Nuxt 4/5 project (it runs the Vue passes',
     'too) and `npx @geoql/vue-doctor` for a standalone Vue 3 project. The flags',
     `below are identical for both. Doctor ships ~${ruleCount} rules across the vue,`,
     'nuxt, and oxlint-builtin plugins.',

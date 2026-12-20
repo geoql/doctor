@@ -104,7 +104,7 @@ usePageSeo({
     : 'the-doctor.report',
   description:
     page.value?.description ??
-    'Documentation for @geoql/doctor — a Vue 3 / Nuxt 4 code audit.',
+    'Documentation for @geoql/doctor — a Vue 3 / Nuxt 4/5 code audit.',
   path: path.value,
 });
 </script>
