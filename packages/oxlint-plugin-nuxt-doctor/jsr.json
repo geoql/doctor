@@ -1,7 +1,7 @@
 {
   "name": "@geoql/oxlint-plugin-nuxt-doctor",
   "version": "1.0.0",
-  "description": "oxlint JS plugin for Nuxt 4 anti-patterns and AI-slop detection.",
+  "description": "oxlint JS plugin for Nuxt 4/5 anti-patterns and AI-slop detection.",
   "license": "MIT",
   "exports": {
     ".": "./src/index.ts"

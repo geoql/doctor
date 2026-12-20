@@ -2,7 +2,7 @@
   "name": "@geoql/nuxt-doctor",
   "version": "1.15.0",
   "private": false,
-  "description": "CLI auditor for Nuxt 4 apps. Detects anti-patterns, AI-slop, and best-practice violations via @vue/compiler-sfc + oxlint. Run with `npx -y @geoql/nuxt-doctor`.",
+  "description": "CLI auditor for Nuxt 4 and 5 apps. Detects anti-patterns, AI-slop, and best-practice violations via @vue/compiler-sfc + oxlint. Run with `npx -y @geoql/nuxt-doctor`.",
   "keywords": [
     "audit",
     "cli",
@@ -11,6 +11,7 @@
     "lint",
     "nuxt",
     "nuxt4",
+    "nuxt5",
     "oxlint"
   ],
   "homepage": "https://github.com/geoql/doctor#readme",

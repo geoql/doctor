@@ -86,14 +86,14 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'en', 'data-theme': 'dark' },
-      title: 'the-doctor.report — Vue 3 / Nuxt 4 Code Audit',
+      title: 'the-doctor.report — Vue 3 / Nuxt 4/5 Code Audit',
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         {
           name: 'description',
           content:
-            'Documentation for @geoql/doctor — a Vue 3 / Nuxt 4 code audit. Deterministic, offline, MIT.',
+            'Documentation for @geoql/doctor — a Vue 3 / Nuxt 4/5 code audit. Deterministic, offline, MIT.',
         },
         {
           name: 'theme-color',

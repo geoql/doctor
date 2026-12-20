@@ -16,7 +16,7 @@ useHead({
             name: 'the-doctor.report',
             url: 'https://the-doctor.report',
             description:
-              'Deterministic code-health audits for Vue 3 and Nuxt 4 codebases.',
+              'Deterministic code-health audits for Vue 3 and Nuxt 4/5 codebases.',
             founder: {
               '@type': 'Person',
               '@id': 'https://vinayakkulkarni.dev/#person',
@@ -36,7 +36,7 @@ useHead({
             name: 'the-doctor.report docs',
             url: 'https://docs.the-doctor.report',
             description:
-              'Documentation for @geoql/doctor — a Vue 3 / Nuxt 4 code audit. Deterministic, offline, MIT.',
+              'Documentation for @geoql/doctor — a Vue 3 / Nuxt 4/5 code audit. Deterministic, offline, MIT.',
             publisher: { '@id': 'https://the-doctor.report/#org' },
           },
         ],

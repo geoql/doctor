@@ -101,7 +101,7 @@ vue-doctor inspect --json
 
 ## Scope
 
-Vue 3 only. For Nuxt 4 projects, use [`@geoql/nuxt-doctor`](../nuxt-doctor), which layers Nuxt rules on top of this set.
+Vue 3 only. For Nuxt 4/5 projects, use [`@geoql/nuxt-doctor`](../nuxt-doctor), which layers Nuxt rules on top of this set.
 
 ## Architecture
 

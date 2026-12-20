@@ -1,6 +1,6 @@
 ---
 title: the-doctor.report
-description: Documentation for @geoql/doctor — a pair of CLIs and oxlint plugins that audit Vue 3 + Nuxt 4 apps.
+description: Documentation for @geoql/doctor — a pair of CLIs and oxlint plugins that audit Vue 3 + Nuxt 4/5 apps.
 ---
 
 The doctor is a code audit, not a generator. It runs over your existing
@@ -16,7 +16,7 @@ items:
   description: 'One command, no global install, no config file required.'
 - title: 'Rules'
   to: '/rules/vue'
-  description: 'Vue 3 + Nuxt 4 rule catalogue, including the AI-slop set.'
+  description: 'Vue 3 + Nuxt 4/5 rule catalogue, including the AI-slop set.'
 - title: 'CI'
   to: '/getting-started/ci'
   description: 'SARIF, GitHub annotations, exit codes, and --fail-on.'

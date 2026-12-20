@@ -2,13 +2,14 @@
   "name": "@geoql/oxlint-plugin-nuxt-doctor",
   "version": "1.3.0",
   "private": false,
-  "description": "oxlint JS plugin for Nuxt 4 anti-patterns and AI-slop detection. Pairs with oxlint's built-in vue plugin via jsPlugins. TypeScript, ESM.",
+  "description": "oxlint JS plugin for Nuxt 4/5 anti-patterns and AI-slop detection. Pairs with oxlint's built-in vue plugin via jsPlugins. TypeScript, ESM.",
   "keywords": [
     "ai-slop",
     "geoql",
     "lint",
     "nuxt",
     "nuxt4",
+    "nuxt5",
     "oxlint",
     "oxlint-plugin"
   ],

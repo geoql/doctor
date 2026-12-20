@@ -2,7 +2,7 @@
   "name": "@geoql/eslint-plugin-nuxt-doctor",
   "version": "1.3.0",
   "private": false,
-  "description": "ESLint flat-config plugin for Nuxt 4 anti-patterns and AI-slop detection. Shares the same rule cores as @geoql/oxlint-plugin-nuxt-doctor and the eslint-plugin-vue-doctor rules. TypeScript, ESM.",
+  "description": "ESLint flat-config plugin for Nuxt 4/5 anti-patterns and AI-slop detection. Shares the same rule cores as @geoql/oxlint-plugin-nuxt-doctor and the eslint-plugin-vue-doctor rules. TypeScript, ESM.",
   "keywords": [
     "ai-slop",
     "eslint",
@@ -10,7 +10,8 @@
     "geoql",
     "lint",
     "nuxt",
-    "nuxt4"
+    "nuxt4",
+    "nuxt5"
   ],
   "homepage": "https://github.com/geoql/doctor#readme",
   "bugs": {
