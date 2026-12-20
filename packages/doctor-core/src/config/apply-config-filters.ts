@@ -141,7 +141,7 @@ export function applyConfigFilters(
         : options.failOn === 'warn'
           ? gateErrors + gateWarns
           : gateErrors;
-    exitCode = tripping > 0 ? 1 : 0;
+    exitCode = tripping > 0 || !scoreResult.passed ? 1 : 0;
   }
 
   const ruleCounts: Record<string, number> = {};

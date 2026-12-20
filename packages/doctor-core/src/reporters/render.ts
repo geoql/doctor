@@ -144,13 +144,25 @@ function nextSteps(breakdown: readonly ScoreBreakdownEntry[]): string {
   return ['NEXT STEPS:', ...lines].join('\n');
 }
 
+function scoreLines(input: ReporterInput, theme: Theme): string[] {
+  const lines = [
+    `SCORE: ${theme.scoreValue(input.score.score)}/100 (threshold: ${input.score.threshold})`,
+  ];
+  if (!input.score.passed) {
+    lines.push(
+      `FAIL: score ${input.score.score} is under threshold ${input.score.threshold}`,
+    );
+  }
+  return lines;
+}
+
 export function render(
   input: ReporterInput,
   options: ReporterOptions | undefined,
   theme: Theme,
 ): string {
   if (options?.quiet) {
-    return `SCORE: ${theme.scoreValue(input.score.score)}/100 (threshold: ${input.score.threshold})\n`;
+    return `${scoreLines(input, theme).join('\n')}\n`;
   }
 
   const seconds = (input.elapsedMs / 1000).toFixed(1);
@@ -158,7 +170,7 @@ export function render(
     `${input.toolName} v${input.toolVersion}`,
     `analyzed ${input.analyzedFileCount} files in ${seconds}s`,
     '',
-    `SCORE: ${theme.scoreValue(input.score.score)}/100 (threshold: ${input.score.threshold})`,
+    ...scoreLines(input, theme),
     '',
     findingsLine(input),
   ];

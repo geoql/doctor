@@ -52,7 +52,7 @@ export function narrowReport(
         : options.failOn === 'warn'
           ? gateErrors + gateWarns
           : gateErrors;
-    exitCode = tripping > 0 ? 1 : 0;
+    exitCode = tripping > 0 || !report.scoreResult.passed ? 1 : 0;
   }
 
   return {

@@ -332,12 +332,14 @@ export async function audit(config: AuditConfig = {}): Promise<AuditReport> {
     oxlintStderr.includes('Failed')
   ) {
     exitCode = 2;
-  } else if (failOn !== 'none') {
+  } else {
     const tripping =
-      failOn === 'warn'
-        ? scored.errorCount + scored.warnCount
-        : scored.errorCount;
-    if (tripping > 0) exitCode = 1;
+      failOn === 'none'
+        ? 0
+        : failOn === 'warn'
+          ? scored.errorCount + scored.warnCount
+          : scored.errorCount;
+    if (tripping > 0 || !scored.passed) exitCode = 1;
   }
 
   // A failed pass leaves the report just as partial as a skipped one.

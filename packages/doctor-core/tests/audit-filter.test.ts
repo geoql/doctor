@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vite-plus/test';
 import type { AuditReport } from '../src/types.js';
 import { filterReportByRules } from '../src/audit-filter.js';
+import { scoreDiagnostics } from '../src/score.js';
 
 function diag(
   ruleId: string,
@@ -192,6 +193,21 @@ describe('filterReportByRules', () => {
       'none',
     );
     expect(filtered.exitCode).toBe(0);
+  });
+
+  it('exits 1 when the score is under the threshold, even with failOn=none', () => {
+    const diagnostics = [diag('vue/no-em-dash-in-string', 'warn')];
+    const report = makeReport(diagnostics, {
+      scoreResult: scoreDiagnostics(diagnostics, { threshold: 99 }),
+    });
+    const filtered = filterReportByRules(
+      report,
+      new Set(['vue/no-em-dash-in-string']),
+      'none',
+    );
+    expect(filtered.scoreResult.score).toBe(98);
+    expect(filtered.scoreResult.passed).toBe(false);
+    expect(filtered.exitCode).toBe(1);
   });
 
   it('preserves the empty-allowed-set case (filter drops everything, score 100, counts all 0)', () => {

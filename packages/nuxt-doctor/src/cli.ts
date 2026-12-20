@@ -1341,7 +1341,10 @@ export async function run(argv: string[] = process.argv): Promise<number> {
       '--no-respect-inline-disables',
       'Surface findings even inside doctor-disable comments',
     )
-    .option('--threshold <n>', 'Minimum passing score (0-100)')
+    .option(
+      '--threshold <n>',
+      'Minimum passing score (0-100); exit non-zero when the score is below it',
+    )
     .option('--score', 'Output only the numeric score (for piping)')
     .option('--annotations', 'Emit GitHub Actions ::error::/::warning:: lines')
     .option('--ci', 'Force annotations, as if on GitHub Actions')

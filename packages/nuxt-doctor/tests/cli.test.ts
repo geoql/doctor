@@ -27,6 +27,8 @@ const disabledDir = resolve(here, 'fixtures/disabled');
 const nuxtAppDir = resolve(here, 'fixtures/nuxt-app');
 const buildQualityDir = resolve(here, 'fixtures/build-quality');
 const badConfig = resolve(here, 'fixtures/bad-config/doctor.config.ts');
+const thresholdWarnDir = resolve(here, 'fixtures/threshold-warn');
+const thresholdConfigDir = resolve(here, 'fixtures/threshold-config');
 
 const ANSI = new RegExp(`${String.fromCharCode(27)}\\[`);
 
@@ -628,6 +630,95 @@ describe('run', () => {
 
     expect(code).toBe(0);
     expect(stdout.join('')).toContain('threshold: 50');
+  });
+
+  it('exits 1 when the score is under --threshold and names the failed verdict', async () => {
+    const code = await run([
+      'node',
+      'nuxt-doctor',
+      '--no-dead-code',
+      '--threshold',
+      '99',
+      thresholdWarnDir,
+    ]);
+
+    expect(code).toBe(1);
+    expect(process.exitCode).toBe(1);
+    expect(stdout.join('')).toContain('SCORE: 98/100 (threshold: 99)');
+    expect(stdout.join('')).toContain('FAIL: score 98 is under threshold 99');
+  });
+
+  it('exits 0 when the score equals or exceeds --threshold', async () => {
+    const equal = await run([
+      'node',
+      'nuxt-doctor',
+      '--no-dead-code',
+      '--threshold',
+      '98',
+      thresholdWarnDir,
+    ]);
+    expect(equal).toBe(0);
+    expect(stdout.join('')).not.toContain('FAIL: score');
+
+    stdout.length = 0;
+    const over = await run([
+      'node',
+      'nuxt-doctor',
+      '--no-dead-code',
+      '--threshold',
+      '90',
+      thresholdWarnDir,
+    ]);
+    expect(over).toBe(0);
+  });
+
+  it('exits 0 on the same fixture when no --threshold is given', async () => {
+    const code = await run([
+      'node',
+      'nuxt-doctor',
+      '--no-dead-code',
+      thresholdWarnDir,
+    ]);
+    expect(code).toBe(0);
+  });
+
+  it('exits 1 under --threshold even with --fail-on none', async () => {
+    const code = await run([
+      'node',
+      'nuxt-doctor',
+      '--no-dead-code',
+      '--fail-on',
+      'none',
+      '--threshold',
+      '99',
+      thresholdWarnDir,
+    ]);
+    expect(code).toBe(1);
+  });
+
+  it('gates the exit code on the threshold from doctor.config.json', async () => {
+    const code = await run([
+      'node',
+      'nuxt-doctor',
+      '--no-dead-code',
+      thresholdConfigDir,
+    ]);
+    expect(code).toBe(1);
+    expect(stdout.join('')).toContain('FAIL: score 98 is under threshold 99');
+  });
+
+  it('exits 1 on an error finding while the score is over --threshold', async () => {
+    const code = await run([
+      'node',
+      'nuxt-doctor',
+      '--no-dead-code',
+      '--threshold',
+      '50',
+      violationDir,
+    ]);
+    expect(code).toBe(1);
+    expect(stdout.join('')).toContain('SCORE: 95/100 (threshold: 50)');
+    expect(stdout.join('')).not.toContain('FAIL: score');
   });
 
   it('writes the report to --output instead of stdout', async () => {
