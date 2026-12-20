@@ -11,9 +11,60 @@ const SECRET_KEY =
 
 const CONFIG_FILES = ['nuxt.config.ts', 'nuxt.config.js', 'nuxt.config.mjs'];
 
+// Browser-safe tokens documented by their providers. When the value is
+// statically known it must match the documented public format too, so a secret
+// pasted under a public name (e.g. a Paddle API key) still fires.
+const PUBLIC_TOKEN_RULES: readonly {
+  readonly name: RegExp;
+  readonly value: RegExp;
+}[] = [
+  // Paddle.js client-side token: `live_…` / `test_…`. Paddle API keys look
+  // like `pdl_live_apikey_…` and are not matched.
+  {
+    name: /paddle[-_]?(?:(?:js|live|test|sandbox)[-_]?)?client[-_]?token/i,
+    value: /^(?:live|test)_[a-z0-9]{8,}$/i,
+  },
+];
+
+// Stripe publishable keys are `pk_live_…` / `pk_test_…`; Stripe secret keys
+// use `sk_` / `rk_`, so the prefix alone is decisive.
+const PUBLISHABLE_KEY_VALUE = /^(?:pk|pk_extended)_(?:live|test)_[a-zA-Z0-9]+$/;
+
 interface AstNode {
   type: string;
   [key: string]: unknown;
+}
+
+/** String literals a config value can resolve to (nullish/logical branches). */
+function collectLiteralStrings(value: AstNode, out: string[]): void {
+  if (value.type === 'Literal') {
+    if (typeof value.value === 'string') out.push(value.value);
+    return;
+  }
+  if (value.type === 'LogicalExpression') {
+    collectLiteralStrings(value.left as AstNode, out);
+    collectLiteralStrings(value.right as AstNode, out);
+    return;
+  }
+  if (value.type === 'TSAsExpression' || value.type === 'TSNonNullExpression') {
+    collectLiteralStrings(value.expression as AstNode, out);
+  }
+}
+
+function isDocumentedPublicToken(name: string, value: AstNode): boolean {
+  const literals: string[] = [];
+  collectLiteralStrings(value, literals);
+  const configured = literals.filter((literal) => literal.length > 0);
+  const rule = PUBLIC_TOKEN_RULES.find((candidate) =>
+    candidate.name.test(name),
+  );
+  if (rule !== undefined) {
+    return configured.every((literal) => rule.value.test(literal));
+  }
+  return (
+    configured.length > 0 &&
+    configured.every((literal) => PUBLISHABLE_KEY_VALUE.test(literal))
+  );
 }
 
 function offsetToPosition(
@@ -98,8 +149,9 @@ export async function checkNoSecretInPublicRuntimeConfig(
   if (publicBlock?.type !== 'ObjectExpression') return [];
 
   const issues: NuxtPostCheckIssue[] = [];
-  for (const [name, , keyNode] of objectEntries(publicBlock)) {
+  for (const [name, value, keyNode] of objectEntries(publicBlock)) {
     if (!SECRET_KEY.test(name)) continue;
+    if (isDocumentedPublicToken(name, value)) continue;
     const offset = keyNode.start as number;
     const position = offsetToPosition(config.source, offset);
     issues.push({
