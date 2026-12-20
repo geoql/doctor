@@ -75,7 +75,7 @@ const isRulePage = (page: DocPage): boolean =>
 
 const HEADER = `# @geoql/doctor documentation
 
-> Docs for @geoql/vue-doctor and @geoql/nuxt-doctor: deterministic, offline code-health audits for Vue 3 and Nuxt 4 with a 0-100 score, CLI, config, CI integration, and the full rule catalog.`;
+> Docs for @geoql/vue-doctor and @geoql/nuxt-doctor: deterministic, offline code-health audits for Vue 3 and Nuxt 4/5 with a 0-100 score, CLI, config, CI integration, and the full rule catalog.`;
 
 export function buildLlmsTxt(
   pages: readonly DocPage[],
