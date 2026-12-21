@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "@cf-wasm/og": "^0.8.1",
-    "@iconify-json/lucide": "^1.2.165",
+    "@iconify-json/lucide": "^1.2.167",
     "@lucide/vue": "^1.91.0",
     "@nuxt/content": "^3.17.0",
     "@nuxt/icon": "^2.6.5",
