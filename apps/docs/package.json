@@ -54,7 +54,7 @@
     "@types/node": "^26.6.12",
     "eslint": "^10.17.0",
     "eslint-plugin-better-tailwindcss": "^4.12.0",
-    "eslint-plugin-oxlint": "^1.97.0",
+    "eslint-plugin-oxlint": "^1.98.0",
     "h3": "^1.15.11",
     "shadcn-nuxt": "^2.9.0",
     "tailwindcss": "^4.3.5",
