@@ -60,6 +60,22 @@ describe('checkVueTsc', () => {
     expect(issues).toEqual([]);
   });
 
+  it('does not flag @vue/content-mapper, which replaces vue-tsc on TypeScript 7.1', async () => {
+    const dir = await fixture({
+      'package.json': JSON.stringify({
+        name: 'x',
+        devDependencies: {
+          '@vue/content-mapper': '4.0.0-alpha.18',
+          typescript: '^7.1.2',
+        },
+      }),
+    });
+    const issues = await checkVueTsc(
+      makeProjectInfo(dir, { framework: 'vue' }),
+    );
+    expect(issues).toEqual([]);
+  });
+
   it('does not flag a non-vue/non-nuxt framework', async () => {
     const dir = await fixture({
       'package.json': JSON.stringify({ name: 'x', devDependencies: {} }),

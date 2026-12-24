@@ -2,7 +2,10 @@ import { readFile, stat } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import type { ProjectInfo } from '../types/project-info.js';
 import type { ResolvedDoctorConfig } from '../config/types.js';
-import { requiresVueTsc } from '../build-quality/check-vue-tsc.js';
+import {
+  requiresVueTsc,
+  VUE_TYPE_CHECKERS,
+} from '../build-quality/check-vue-tsc.js';
 import {
   hookScriptEntries,
   moduleConventionEntries,
@@ -266,7 +269,7 @@ export async function buildKnipConfig(
         'vite-plus',
         '@geoql/vue-doctor',
         '@geoql/nuxt-doctor',
-        ...(requiresVueTsc(projectInfo) ? ['vue-tsc'] : []),
+        ...(requiresVueTsc(projectInfo) ? VUE_TYPE_CHECKERS : []),
         ...nuxtServerBuilderDeps,
         ...catalogDependencies,
         // Packages consumed only through AutoImport `imports` presets.

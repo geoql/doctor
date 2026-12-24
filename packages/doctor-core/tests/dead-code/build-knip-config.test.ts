@@ -145,12 +145,15 @@ describe('buildKnipConfig', () => {
       '@geoql/vue-doctor',
       '@geoql/nuxt-doctor',
       'vue-tsc',
+      '@vue/content-mapper',
     ]);
   });
 
   it('never reports vue-tsc unused for Vue/Nuxt, since vue-tsc-in-devDeps requires it (#323)', async () => {
     const nuxt = await buildKnipConfig(nuxtProjectInfo, baseConfig);
     expect(nuxt.ignoreDependencies).toContain('vue-tsc');
+    // `tsc` loads it through `contentMappers` in tsconfig.json: no import.
+    expect(nuxt.ignoreDependencies).toContain('@vue/content-mapper');
     const unknown = await buildKnipConfig(
       { ...vueProjectInfo, framework: 'unknown' },
       baseConfig,
@@ -380,6 +383,7 @@ describe('buildKnipConfig', () => {
       '@geoql/vue-doctor',
       '@geoql/nuxt-doctor',
       'vue-tsc',
+      '@vue/content-mapper',
     ]);
   });
 
@@ -583,6 +587,7 @@ describe('buildKnipConfig', () => {
       '@geoql/vue-doctor',
       '@geoql/nuxt-doctor',
       'vue-tsc',
+      '@vue/content-mapper',
     ]);
   });
 });
